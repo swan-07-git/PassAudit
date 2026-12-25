@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Kiểu tĩnh, kiểm thử, độ phủ
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Cài phụ thuộc đã ghim phiên bản
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -e . --no-deps
+      - name: Kiểm tra kiểu (mypy --strict)
+        run: python -m mypy
+      - name: Kiểm thử + độ phủ nhánh (ngưỡng 85 %)
+        run: >
+          python -m pytest
+          --cov=passaudit --cov-branch
+          --cov-report=term-missing --cov-report=xml --cov-fail-under=85
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  typescript:
+    name: TypeScript (kiểm kiểu, trùng Python, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  lean:
+    name: Lean 4 (không sorry/axiom)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài elan (không cài toolchain mặc định; lean-toolchain quyết định phiên bản)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: lean/.lake
+          key: lean-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      - name: Tải bộ nhớ đệm Mathlib (chỉ để tăng tốc; không bắt buộc)
+        run: lake exe cache get || true
+      - name: Biên dịch
+        run: lake build
+      - name: Không sorry/axiom, và chỉ phụ thuộc propext, Classical.choice, Quot.sound
+        run: ./check_no_sorry.sh

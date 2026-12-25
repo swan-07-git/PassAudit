@@ -1,0 +1,1067 @@
+[
+{
+"password": "123456",
+"cost": 4687,
+"guesses_log10": 4.0369
+},
+{
+"password": "12345",
+"cost": 4108,
+"guesses_log10": 3.403574
+},
+{
+"password": "123456789",
+"cost": 6748,
+"guesses_log10": 6.412297
+},
+{
+"password": "password",
+"cost": 7608,
+"guesses_log10": 7.382831
+},
+{
+"password": "iloveyou",
+"cost": 6429,
+"guesses_log10": 6.039146
+},
+{
+"password": "princess",
+"cost": 7125,
+"guesses_log10": 6.846497
+},
+{
+"password": "1234567",
+"cost": 5494,
+"guesses_log10": 4.966133
+},
+{
+"password": "rockyou",
+"cost": 5953,
+"guesses_log10": 5.521597
+},
+{
+"password": "12345678",
+"cost": 6195,
+"guesses_log10": 5.788446
+},
+{
+"password": "abc123",
+"cost": 5885,
+"guesses_log10": 5.440356
+},
+{
+"password": "nicole",
+"cost": 6084,
+"guesses_log10": 5.669923
+},
+{
+"password": "daniel",
+"cost": 5817,
+"guesses_log10": 5.357523
+},
+{
+"password": "babygirl",
+"cost": 5946,
+"guesses_log10": 5.5133
+},
+{
+"password": "monkey",
+"cost": 5893,
+"guesses_log10": 5.449874
+},
+{
+"password": "lovely",
+"cost": 5222,
+"guesses_log10": 4.676328
+},
+{
+"password": "jessica",
+"cost": 6645,
+"guesses_log10": 6.289608
+},
+{
+"password": "654321",
+"cost": 6253,
+"guesses_log10": 5.849251
+},
+{
+"password": "michael",
+"cost": 6910,
+"guesses_log10": 6.605031
+},
+{
+"password": "ashley",
+"cost": 6265,
+"guesses_log10": 5.861785
+},
+{
+"password": "qwerty",
+"cost": 6555,
+"guesses_log10": 6.183362
+},
+{
+"password": "111111",
+"cost": 5629,
+"guesses_log10": 5.125518
+},
+{
+"password": "iloveu",
+"cost": 5272,
+"guesses_log10": 4.726713
+},
+{
+"password": "000000",
+"cost": 6096,
+"guesses_log10": 5.682938
+},
+{
+"password": "michelle",
+"cost": 6863,
+"guesses_log10": 6.549287
+},
+{
+"password": "tigger",
+"cost": 5798,
+"guesses_log10": 5.333992
+},
+{
+"password": "sunshine",
+"cost": 8121,
+"guesses_log10": 7.969767
+},
+{
+"password": "chocolate",
+"cost": 8829,
+"guesses_log10": 8.766895
+},
+{
+"password": "password1",
+"cost": 8512,
+"guesses_log10": 8.401715
+},
+{
+"password": "soccer",
+"cost": 6541,
+"guesses_log10": 6.166921
+},
+{
+"password": "anthony",
+"cost": 7448,
+"guesses_log10": 7.197715
+},
+{
+"password": "friends",
+"cost": 7552,
+"guesses_log10": 7.317323
+},
+{
+"password": "butterfly",
+"cost": 8768,
+"guesses_log10": 8.696541
+},
+{
+"password": "purple",
+"cost": 6240,
+"guesses_log10": 5.835685
+},
+{
+"password": "angel",
+"cost": 4791,
+"guesses_log10": 4.171233
+},
+{
+"password": "jordan",
+"cost": 5850,
+"guesses_log10": 5.398069
+},
+{
+"password": "liverpool",
+"cost": 8862,
+"guesses_log10": 8.804433
+},
+{
+"password": "justin",
+"cost": 5683,
+"guesses_log10": 5.192041
+},
+{
+"password": "loveme",
+"cost": 4961,
+"guesses_log10": 4.391331
+},
+{
+"password": "fuckyou",
+"cost": 6010,
+"guesses_log10": 5.587633
+},
+{
+"password": "123123",
+"cost": 4928,
+"guesses_log10": 4.349477
+},
+{
+"password": "football",
+"cost": 8454,
+"guesses_log10": 8.336123
+},
+{
+"password": "secret",
+"cost": 7009,
+"guesses_log10": 6.718692
+},
+{
+"password": "andrea",
+"cost": 5750,
+"guesses_log10": 5.274808
+},
+{
+"password": "carlos",
+"cost": 6102,
+"guesses_log10": 5.689446
+},
+{
+"password": "jennifer",
+"cost": 7340,
+"guesses_log10": 7.078379
+},
+{
+"password": "joshua",
+"cost": 6518,
+"guesses_log10": 6.139951
+},
+{
+"password": "bubbles",
+"cost": 6607,
+"guesses_log10": 6.24469
+},
+{
+"password": "1234567890",
+"cost": 7709,
+"guesses_log10": 7.501287
+},
+{
+"password": "superman",
+"cost": 7096,
+"guesses_log10": 6.814577
+},
+{
+"password": "hannah",
+"cost": 6024,
+"guesses_log10": 5.6035
+},
+{
+"password": "amanda",
+"cost": 5598,
+"guesses_log10": 5.088
+},
+{
+"password": "loveyou",
+"cost": 5650,
+"guesses_log10": 5.151233
+},
+{
+"password": "pretty",
+"cost": 5804,
+"guesses_log10": 5.341423
+},
+{
+"password": "basketball",
+"cost": 10682,
+"guesses_log10": 10.844377
+},
+{
+"password": "andrew",
+"cost": 5861,
+"guesses_log10": 5.411495
+},
+{
+"password": "angels",
+"cost": 5743,
+"guesses_log10": 5.266246
+},
+{
+"password": "tweety",
+"cost": 6563,
+"guesses_log10": 6.192756
+},
+{
+"password": "flower",
+"cost": 5988,
+"guesses_log10": 5.5627
+},
+{
+"password": "playboy",
+"cost": 6954,
+"guesses_log10": 6.656323
+},
+{
+"password": "hello",
+"cost": 5425,
+"guesses_log10": 4.8887
+},
+{
+"password": "",
+"cost": 9648,
+"guesses_log10": 9.683492
+},
+{
+"password": "a",
+"cost": 5320,
+"guesses_log10": 4.776831
+},
+{
+"password": "ab1",
+"cost": 4566,
+"guesses_log10": 3.886297
+},
+{
+"password": "Password1!",
+"cost": 11290,
+"guesses_log10": 11.522723
+},
+{
+"password": "P@ssw0rd",
+"cost": 11004,
+"guesses_log10": 11.207495
+},
+{
+"password": "correcthorsebatterystaple",
+"cost": 26020,
+"guesses_log10": 27.943485
+},
+{
+"password": "xK#9vLm2$qZ!",
+"cost": 35442,
+"guesses_log10": 38.431685
+},
+{
+"password": "~~~~~~~~~~~~",
+"cost": 9845,
+"guesses_log10": 9.906808
+},
+{
+"password": "tiếng Việt",
+"cost": 25648,
+"guesses_log10": 27.525877
+},
+{
+"password": "mật khẩu 123",
+"cost": 23976,
+"guesses_log10": 25.6716
+},
+{
+"password": "\t",
+"cost": 13744,
+"guesses_log10": 14.267769
+},
+{
+"password": "   ",
+"cost": 5805,
+"guesses_log10": 5.342662
+},
+{
+"password": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+"cost": 32963,
+"guesses_log10": 35.673467
+},
+{
+"password": "Y@]%",
+"cost": 14998,
+"guesses_log10": 15.666338
+},
+{
+"password": "dO?%va)aA",
+"cost": 20797,
+"guesses_log10": 22.127492
+},
+{
+"password": "DNM",
+"cost": 6434,
+"guesses_log10": 6.044749
+},
+{
+"password": "A:[(Dr3Pq<q6}%]er",
+"cost": 48398,
+"guesses_log10": 52.840136
+},
+{
+"password": "&fFu/[PXjAo",
+"cost": 32426,
+"guesses_log10": 35.080241
+},
+{
+"password": "l2ex^:>",
+"cost": 16619,
+"guesses_log10": 17.477008
+},
+{
+"password": "Q9-2;kxIC!B1Uta1{^H",
+"cost": 54886,
+"guesses_log10": 60.062838
+},
+{
+"password": "P8@",
+"cost": 7290,
+"guesses_log10": 7.024021
+},
+{
+"password": "OHIOrc?L%j*",
+"cost": 28794,
+"guesses_log10": 31.037846
+},
+{
+"password": "UzyLOojx(9&byj}-[9HiYq",
+"cost": 62590,
+"guesses_log10": 68.679554
+},
+{
+"password": "eG9S=%2*GZP-",
+"cost": 32584,
+"guesses_log10": 35.261392
+},
+{
+"password": "Bo<7L9.^:##)-",
+"cost": 36437,
+"guesses_log10": 39.536908
+},
+{
+"password": "7^8PvtlWA;>1ln",
+"cost": 36853,
+"guesses_log10": 40.002364
+},
+{
+"password": "RsCM,1Bp98gAYw0}Tlzm@Ec",
+"cost": 61376,
+"guesses_log10": 67.235446
+},
+{
+"password": "LciTzB)6TUmKBR",
+"cost": 38978,
+"guesses_log10": 42.357428
+},
+{
+"password": "YIr$:",
+"cost": 15917,
+"guesses_log10": 16.693115
+},
+{
+"password": "W_$t:P]-t5xT.[H",
+"cost": 45290,
+"guesses_log10": 49.378515
+},
+{
+"password": "lX}pjG:JsukQ,:uWTO,",
+"cost": 55725,
+"guesses_log10": 60.957833
+},
+{
+"password": "V/RB",
+"cost": 12260,
+"guesses_log10": 12.609149
+},
+{
+"password": "Nco(nt*8us+TosAHKr{9ti",
+"cost": 52186,
+"guesses_log10": 57.057979
+},
+{
+"password": "%QK!e#jvu-5_A{^bK9&;hh;",
+"cost": 66957,
+"guesses_log10": 73.455731
+},
+{
+"password": "{khOSr^Xc2.AZzm",
+"cost": 39827,
+"guesses_log10": 43.306208
+},
+{
+"password": "WT",
+"cost": 5412,
+"guesses_log10": 4.8744
+},
+{
+"password": "W,VY]ut?q/gB*Nrwm#@aO9b",
+"cost": 63774,
+"guesses_log10": 69.9738
+},
+{
+"password": "sM",
+"cost": 5848,
+"guesses_log10": 5.395628
+},
+{
+"password": ";8$g!,od{}hREX$WyE]wF",
+"cost": 63847,
+"guesses_log10": 70.049418
+},
+{
+"password": "hoX&6AT]C]B>AZI/",
+"cost": 45511,
+"guesses_log10": 49.623449
+},
+{
+"password": ">%pR6<P)B9=t?:",
+"cost": 42750,
+"guesses_log10": 46.554162
+},
+{
+"password": "$MDY",
+"cost": 9469,
+"guesses_log10": 9.480228
+},
+{
+"password": ";g=5T+MOx[Z,Wu",
+"cost": 41853,
+"guesses_log10": 45.535108
+},
+{
+"password": "+UCCW:F=:6loba8=#AmI*xhm",
+"cost": 57493,
+"guesses_log10": 62.971977
+},
+{
+"password": "Cj+{y;+Qlplmn!zQ)<Zd}",
+"cost": 61284,
+"guesses_log10": 67.098667
+},
+{
+"password": "#hb4,",
+"cost": 12616,
+"guesses_log10": 13.008069
+},
+{
+"password": "QC",
+"cost": 5716,
+"guesses_log10": 5.233223
+},
+{
+"password": "$JdXby)h)3Q6]yN",
+"cost": 43140,
+"guesses_log10": 46.9725
+},
+{
+"password": "ct*-/+U",
+"cost": 15108,
+"guesses_log10": 15.789303
+},
+{
+"password": "qz32Cq?vbclL",
+"cost": 30176,
+"guesses_log10": 32.571144
+},
+{
+"password": "<<H(9Zee6S",
+"cost": 24343,
+"guesses_log10": 26.076441
+},
+{
+"password": "i",
+"cost": 5506,
+"guesses_log10": 4.979733
+},
+{
+"password": "VJfA9mQZ8L/O",
+"cost": 35388,
+"guesses_log10": 38.374669
+},
+{
+"password": "8M:u1/#IY61SO)PYm>kF>",
+"cost": 60574,
+"guesses_log10": 66.356628
+},
+{
+"password": "aYW}<Z/tM/wA+1HTFT1",
+"cost": 56618,
+"guesses_log10": 62.011782
+},
+{
+"password": "m@7mc?]wQ6{X8YV*",
+"cost": 42346,
+"guesses_log10": 46.111703
+},
+{
+"password": "4Voeq>+_,Qbw1aEo#U",
+"cost": 54917,
+"guesses_log10": 60.099323
+},
+{
+"password": "5Uy]@UE,=TiGj#4$HBdYU6",
+"cost": 57797,
+"guesses_log10": 63.320377
+},
+{
+"password": "PRr]iGjLQ2af@$Ch%sfEn",
+"cost": 59570,
+"guesses_log10": 65.290603
+},
+{
+"password": "m",
+"cost": 5423,
+"guesses_log10": 4.8865
+},
+{
+"password": "JLL(imL",
+"cost": 15799,
+"guesses_log10": 16.562223
+},
+{
+"password": "R7jOLE$,.",
+"cost": 21533,
+"guesses_log10": 22.947215
+},
+{
+"password": "r",
+"cost": 5369,
+"guesses_log10": 4.827972
+},
+{
+"password": "<J/b]YCDMUdK%p",
+"cost": 38196,
+"guesses_log10": 41.504303
+},
+{
+"password": "^@Tl)^",
+"cost": 16350,
+"guesses_log10": 17.174226
+},
+{
+"password": "Oi3[H4(7,op$Pnrg",
+"cost": 41559,
+"guesses_log10": 45.231808
+},
+{
+"password": "}=c=DI>HC_M&@Ox5",
+"cost": 42519,
+"guesses_log10": 46.302208
+},
+{
+"password": "&Cb%*%7:[muNto",
+"cost": 34992,
+"guesses_log10": 37.926095
+},
+{
+"password": ")kYu",
+"cost": 12432,
+"guesses_log10": 12.800315
+},
+{
+"password": "1",
+"cost": 5000,
+"guesses_log10": 4.438495
+},
+{
+"password": "#wd",
+"cost": 8068,
+"guesses_log10": 7.911662
+},
+{
+"password": "eLZxcg:fcxD",
+"cost": 28608,
+"guesses_log10": 30.827018
+},
+{
+"password": "XKrN#-3Z,)F",
+"cost": 34813,
+"guesses_log10": 37.727667
+},
+{
+"password": "b}et[x?hWY.0oyz+",
+"cost": 43751,
+"guesses_log10": 47.659782
+},
+{
+"password": "m_!xe&w2Iwn}G%cffh.8$",
+"cost": 53787,
+"guesses_log10": 58.8974
+},
+{
+"password": "1c[UBoBi>m",
+"cost": 26918,
+"guesses_log10": 28.941787
+},
+{
+"password": "ig[ik",
+"cost": 10605,
+"guesses_log10": 10.7575
+},
+{
+"password": "Q*!Ih$9s",
+"cost": 23328,
+"guesses_log10": 24.947638
+},
+{
+"password": "s4qc4?jF}3r<*nT",
+"cost": 42082,
+"guesses_log10": 45.809962
+},
+{
+"password": "Y5p!^#czs4%FKq",
+"cost": 37521,
+"guesses_log10": 40.746285
+},
+{
+"password": "[RcA}I,rw-m7PN_U?S7hr-,",
+"cost": 62163,
+"guesses_log10": 68.153367
+},
+{
+"password": "4Wesz]@UWcznk=SnkV{W1[",
+"cost": 58616,
+"guesses_log10": 64.217385
+},
+{
+"password": "&%+Lv(.",
+"cost": 19587,
+"guesses_log10": 20.779823
+},
+{
+"password": "XiFM=",
+"cost": 15628,
+"guesses_log10": 16.372521
+},
+{
+"password": "a",
+"cost": 5320,
+"guesses_log10": 4.776831
+},
+{
+"password": "czIn==SlrM1G%cbd2NdFp",
+"cost": 50140,
+"guesses_log10": 54.797769
+},
+{
+"password": "?EqTav0Cg.qTO",
+"cost": 37640,
+"guesses_log10": 40.870723
+},
+{
+"password": "6",
+"cost": 4947,
+"guesses_log10": 4.373633
+},
+{
+"password": "?=^Xo(B<8Z&2=2,c-d;",
+"cost": 59278,
+"guesses_log10": 64.914841
+},
+{
+"password": "f>",
+"cost": 9163,
+"guesses_log10": 9.140244
+},
+{
+"password": "78dpS2B?WX:8G)$mI#U8cX",
+"cost": 62941,
+"guesses_log10": 69.052962
+},
+{
+"password": "pSaY<h4TlF",
+"cost": 24785,
+"guesses_log10": 26.569805
+},
+{
+"password": "2,@NSJ@7!i,jPzt2LU(dg+",
+"cost": 58284,
+"guesses_log10": 63.825272
+},
+{
+"password": "2",
+"cost": 5054,
+"guesses_log10": 4.500533
+},
+{
+"password": "_8^n#YvOwo-*E",
+"cost": 36543,
+"guesses_log10": 39.656638
+},
+{
+"password": "sz$yM@_[{kSumEsx}Vi%#14",
+"cost": 57444,
+"guesses_log10": 62.935644
+},
+{
+"password": ":HV#KV!mLL+h9YgcG3",
+"cost": 52898,
+"guesses_log10": 57.863262
+},
+{
+"password": "je2#5k%!W.N+%{=HY",
+"cost": 46707,
+"guesses_log10": 50.986474
+},
+{
+"password": "A_xS=%}c&s?nnH]W-iUr>m@c",
+"cost": 75008,
+"guesses_log10": 82.019
+},
+{
+"password": "^M2/;<L",
+"cost": 21250,
+"guesses_log10": 22.632038
+},
+{
+"password": "D%ZcR^[/+4;pt/",
+"cost": 42930,
+"guesses_log10": 46.759408
+},
+{
+"password": "V,U",
+"cost": 10609,
+"guesses_log10": 10.762023
+},
+{
+"password": "=%Ul^?UgYJ1m8H",
+"cost": 41622,
+"guesses_log10": 45.295785
+},
+{
+"password": "Louj:,1#SA)<Ph%?F*Y",
+"cost": 53123,
+"guesses_log10": 58.105536
+},
+{
+"password": "LeT]fDOr-pt$Rvr+eEyyS2f4",
+"cost": 61129,
+"guesses_log10": 66.969485
+},
+{
+"password": "<};(x7--",
+"cost": 22918,
+"guesses_log10": 24.4891
+},
+{
+"password": "Tzy",
+"cost": 6850,
+"guesses_log10": 6.533621
+},
+{
+"password": "HtC/j_G;",
+"cost": 26579,
+"guesses_log10": 28.562638
+},
+{
+"password": ":Ec-#u$^E_<j}$p2Ls{Ut",
+"cost": 68759,
+"guesses_log10": 75.458392
+},
+{
+"password": "Opofo+/v4NTojLB8c",
+"cost": 41892,
+"guesses_log10": 45.579815
+},
+{
+"password": "vR&",
+"cost": 9893,
+"guesses_log10": 9.961369
+},
+{
+"password": "ijl.?]>o",
+"cost": 22345,
+"guesses_log10": 23.854064
+},
+{
+"password": "nVDn8{ImX.Se+C2_Nf+1s",
+"cost": 62060,
+"guesses_log10": 68.033241
+},
+{
+"password": "6STLhD",
+"cost": 12674,
+"guesses_log10": 13.073723
+},
+{
+"password": "D!{(1]X;zNE",
+"cost": 37129,
+"guesses_log10": 40.319792
+},
+{
+"password": "r",
+"cost": 5369,
+"guesses_log10": 4.827972
+},
+{
+"password": "SHw$N_opJ0-OK_fCupBSFni=",
+"cost": 58086,
+"guesses_log10": 63.634436
+},
+{
+"password": ".A;/d9Uyw0KFY:(]W",
+"cost": 50532,
+"guesses_log10": 55.224182
+},
+{
+"password": "[o-1!nEXryZ-HZki=Fe",
+"cost": 47966,
+"guesses_log10": 52.377467
+},
+{
+"password": "OsTLUoTKD-UPfv*",
+"cost": 31343,
+"guesses_log10": 33.859869
+},
+{
+"password": "K36",
+"cost": 5912,
+"guesses_log10": 5.4725
+},
+{
+"password": "ng),BGV*0&5o;-<Jz@n>4k",
+"cost": 61013,
+"guesses_log10": 66.85572
+},
+{
+"password": "U^GwWl7V*X?-W2!{,/MY-",
+"cost": 61379,
+"guesses_log10": 67.242669
+},
+{
+"password": "@4tHx>K<u7Wh)",
+"cost": 36305,
+"guesses_log10": 39.385362
+},
+{
+"password": "Olk(",
+"cost": 9661,
+"guesses_log10": 9.698382
+},
+{
+"password": "+pG8g7:T",
+"cost": 23498,
+"guesses_log10": 25.135779
+},
+{
+"password": "2f-",
+"cost": 7667,
+"guesses_log10": 7.452072
+},
+{
+"password": "u6b%QyL8X#7QGK+O:7*.3h",
+"cost": 59728,
+"guesses_log10": 65.491597
+},
+{
+"password": "B+YRLUH8@XU,ZKD;r",
+"cost": 46370,
+"guesses_log10": 50.605
+},
+{
+"password": "^u:R+n,jkhvu*ZQ.k[3vHB:",
+"cost": 69521,
+"guesses_log10": 76.3307
+},
+{
+"password": "znG63+&advOk",
+"cost": 29521,
+"guesses_log10": 31.842328
+},
+{
+"password": "O*5HQ@",
+"cost": 15326,
+"guesses_log10": 16.032431
+},
+{
+"password": "PU@*",
+"cost": 9246,
+"guesses_log10": 9.231254
+},
+{
+"password": "Iy#BLb}=MIQVCS<DV@",
+"cost": 50055,
+"guesses_log10": 54.701156
+},
+{
+"password": "0Y&ES&[Jl:Q^i7",
+"cost": 41183,
+"guesses_log10": 44.804956
+},
+{
+"password": "K4k+pi",
+"cost": 14966,
+"guesses_log10": 15.631549
+},
+{
+"password": "1iT}f&cr:",
+"cost": 27040,
+"guesses_log10": 29.076754
+},
+{
+"password": "*LTgGB3%P27Lv+9",
+"cost": 41327,
+"guesses_log10": 44.9678
+},
+{
+"password": "]rht0zTTDfXRl2uE>MwfoY",
+"cost": 55668,
+"guesses_log10": 60.894349
+},
+{
+"password": "wa09,U&KVJ?=x+;T",
+"cost": 43822,
+"guesses_log10": 47.728531
+},
+{
+"password": "O>,9{h6OH;hQ",
+"cost": 43640,
+"guesses_log10": 47.539708
+},
+{
+"password": "AKZ)E??v^",
+"cost": 25117,
+"guesses_log10": 26.9409
+},
+{
+"password": "/qGMDb15g@K]Rx_M/8",
+"cost": 50699,
+"guesses_log10": 55.40431
+},
+{
+"password": "L>3v7lgxRL7;QoQTT%-Ff!",
+"cost": 65025,
+"guesses_log10": 71.3651
+},
+{
+"password": "T",
+"cost": 5513,
+"guesses_log10": 4.987667
+},
+{
+"password": "S*8mz",
+"cost": 11676,
+"guesses_log10": 11.957815
+},
+{
+"password": "1+.>8f&9F28Gls>Zuql..7TL",
+"cost": 65518,
+"guesses_log10": 71.906808
+},
+{
+"password": "(U!H?u.}5uIGA",
+"cost": 39700,
+"guesses_log10": 43.164531
+},
+{
+"password": "h1YT@NCT59A8iW",
+"cost": 32858,
+"guesses_log10": 35.554713
+},
+{
+"password": "o{mOf3yi[D0,;mZ",
+"cost": 47323,
+"guesses_log10": 51.6727
+},
+{
+"password": "d%",
+"cost": 6024,
+"guesses_log10": 5.6035
+},
+{
+"password": "}?0:k!@EJd&Sr",
+"cost": 35678,
+"guesses_log10": 38.687582
+},
+{
+"password": "yPJRH:^2f/kW7l4G*+6%6X5",
+"cost": 64859,
+"guesses_log10": 71.1675
+}
+]

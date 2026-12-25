@@ -1,0 +1,18 @@
+{
+  "name": "passaudit-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PassAudit — phần chạy trong trình duyệt (audit, Bloom, Markov, cụm từ, mẫu mở khóa). Không gửi dữ liệu ra ngoài.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "build": "node build.mjs",
+    "test": "node build.mjs --tests && node --test build-test/*.mjs"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.326",
+    "@types/node": "22.15.21",
+    "esbuild": "0.25.5",
+    "typescript": "5.8.3"
+  }
+}

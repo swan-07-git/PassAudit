@@ -1,0 +1,113 @@
+{
+  "main": {
+    "file_bytes": 20000000,
+    "limit_bytes": 20000000,
+    "m": 159999744,
+    "k": 11,
+    "n": 10000000,
+    "bits_per_item": 15.9999744,
+    "fill_ratio": 0.4971514329422927,
+    "fill_theory": 0.49716897622468004,
+    "members_checked": 10000000,
+    "false_negatives": 0,
+    "random_negatives_after_removing_collisions": 1000000,
+    "random_collisions_removed": 0,
+    "rows": [
+      {
+        "set": "10^6 xâu ngẫu nhiên 12–20 ký tự ASCII (seed 20261223)",
+        "trials": 1000000,
+        "false_positives": 456,
+        "fpr_measured": 0.000456,
+        "ci95_wilson": [
+          0.0004160312374539502,
+          0.0004998067032130084
+        ],
+        "fpr_theory_approx": 0.0004587163444751973,
+        "fpr_from_fill_pow_k": 0.0004585383361259652,
+        "theory_within_ci": true,
+        "ratio_measured_over_theory": 0.9940783787019734
+      },
+      {
+        "set": "10^6 mật khẩu rockyou THẬT chưa nạp (ngay sau mốc 10^7)",
+        "trials": 1000000,
+        "false_positives": 445,
+        "fpr_measured": 0.000445,
+        "ci95_wilson": [
+          0.0004055382862084403,
+          0.0004882997389702877
+        ],
+        "fpr_theory_approx": 0.0004587163444751973,
+        "fpr_from_fill_pow_k": 0.0004585383361259652,
+        "theory_within_ci": true,
+        "ratio_measured_over_theory": 0.9700984178122326
+      }
+    ],
+    "scan_seconds_busy_machine": 63.62641533599998,
+    "query_latency_us_python": {
+      "median": 5.947000033756922,
+      "p99": 11.650999965695519
+    }
+  },
+  "t4": [
+    {
+      "k": 1,
+      "zero_bit_measured": 0.9068684895833333,
+      "zero_bit_theory": 0.9069389874776218,
+      "fpr_measured": 0.09300833333333333,
+      "ci95_lo": 0.09227602528270774,
+      "ci95_hi": 0.09374585282301927,
+      "fpr_theory_approx": 0.09303938211261642,
+      "fpr_exact_ideal": 0.0930610125223782
+    },
+    {
+      "k": 2,
+      "zero_bit_measured": 0.8224283854166666,
+      "zero_bit_theory": 0.8225383270069339,
+      "fpr_measured": 0.031678333333333336,
+      "ci95_lo": 0.03123816002865874,
+      "ci95_hi": 0.03212450339427191,
+      "fpr_theory_approx": 0.03147872136439974,
+      "fpr_exact_ideal": 0.0314993681971391
+    },
+    {
+      "k": 4,
+      "zero_bit_measured": 0.6763346354166667,
+      "zero_bit_theory": 0.6765692993953656,
+      "fpr_measured": 0.011535,
+      "ci95_lo": 0.01126792468748166,
+      "ci95_hi": 0.011808329999749304,
+      "fpr_theory_approx": 0.010933979227141104,
+      "fpr_exact_ideal": 0.010954951463274472
+    },
+    {
+      "k": 7,
+      "zero_bit_measured": 0.5043782552083333,
+      "zero_bit_theory": 0.5047153371997148,
+      "fpr_measured": 0.007971666666666667,
+      "ci95_lo": 0.007749781738557185,
+      "ci95_hi": 0.008199851909709198,
+      "fpr_theory_approx": 0.007302421150094067,
+      "fpr_exact_ideal": 0.007334298410387984
+    },
+    {
+      "k": 10,
+      "zero_bit_measured": 0.37604166666666666,
+      "zero_bit_theory": 0.3765136429221293,
+      "fpr_measured": 0.010033333333333333,
+      "ci95_lo": 0.009784274647160323,
+      "ci95_hi": 0.01028866593524974,
+      "fpr_theory_approx": 0.008864289673667543,
+      "fpr_exact_ideal": 0.008925453735973433
+    },
+    {
+      "k": 14,
+      "zero_bit_measured": 0.25564778645833336,
+      "zero_bit_theory": 0.2547375716046219,
+      "fpr_measured": 0.018171666666666666,
+      "ci95_lo": 0.017836761149786513,
+      "ci95_hi": 0.018512741889716185,
+      "fpr_theory_approx": 0.01627927698657994,
+      "fpr_exact_ideal": 0.016437564118179284
+    }
+  ]
+}

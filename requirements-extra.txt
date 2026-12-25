@@ -1,0 +1,4 @@
+# Chỉ cần cho kiểm thử đột biến (mutmut: Linux/macOS/WSL) và đo trong trình duyệt (N3).
+-r requirements-dev.txt
+mutmut==3.10.0
+playwright==1.63.0

@@ -1,0 +1,588 @@
+{
+  "seed": 20261224,
+  "n_train": 14229011,
+  "n_mc": 2000000,
+  "cross_entropy": {
+    "1": {
+      "test1": 4.236229327982892,
+      "test2": 4.928452761499808
+    },
+    "2": {
+      "test1": 3.999036593321616,
+      "test2": 4.844762861248457
+    },
+    "3": {
+      "test1": 3.7500548422924753,
+      "test2": 4.833396940893278
+    }
+  },
+  "sets": {
+    "order2_test1": {
+      "order": 2,
+      "set": "test1",
+      "n": 100000,
+      "spearman": 0.6529865716552777,
+      "ci95_bootstrap": [
+        0.6491781361277474,
+        0.6566175155426923
+      ],
+      "ci95_fisher": [
+        0.6490531616842656,
+        0.6568850687946802
+      ],
+      "median_log10_markov": 9.702122569928182,
+      "median_log10_zxcvbn": 6.8779469516291885,
+      "mean_diff_log10": 3.228775365860837,
+      "sd_diff_log10": 2.133846029419538,
+      "mc_rel_halfwidth_median": 0.005689640702066175
+    },
+    "order2_test2": {
+      "order": 2,
+      "set": "test2",
+      "n": 20000,
+      "spearman": 0.7050892084825784,
+      "ci95_bootstrap": [
+        0.698114569531645,
+        0.7121189452646598
+      ],
+      "ci95_fisher": [
+        0.6972161361814243,
+        0.7127922058608491
+      ],
+      "median_log10_markov": 10.69349126345783,
+      "median_log10_zxcvbn": 7.000000043429446,
+      "mean_diff_log10": 4.8195940138869355,
+      "sd_diff_log10": 3.8021151701978497,
+      "mc_rel_halfwidth_median": 0.006299312828038254
+    },
+    "order3_test1": {
+      "order": 3,
+      "set": "test1",
+      "n": 100000,
+      "spearman": 0.6944839970311377,
+      "ci95_bootstrap": [
+        0.6909383593629291,
+        0.6978301486004698
+      ],
+      "ci95_fisher": [
+        0.690892135454894,
+        0.6980415743503584
+      ],
+      "median_log10_markov": 9.229503678370591,
+      "median_log10_zxcvbn": 6.8779469516291885,
+      "mean_diff_log10": 2.7533999153807573,
+      "sd_diff_log10": 2.0075091802833156,
+      "mc_rel_halfwidth_median": 0.004690864044612152,
+      "markov_weaker": [
+        {
+          "password": "«ẩn: dạng lllllllsllldd, dài 13»",
+          "markov_log10": 6.92,
+          "zxcvbn_log10": 12.34,
+          "pct_markov": 0.11,
+          "pct_zxcvbn": 0.979
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 6.43,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.055,
+          "pct_zxcvbn": 0.867
+        },
+        {
+          "password": "«ẩn: dạng lllllllsd, dài 9»",
+          "markov_log10": 6.22,
+          "zxcvbn_log10": 8.5,
+          "pct_markov": 0.039,
+          "pct_zxcvbn": 0.815
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 6.86,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.102,
+          "pct_zxcvbn": 0.867
+        },
+        {
+          "password": "«ẩn: dạng llllllllll, dài 10»",
+          "markov_log10": 6.99,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.117,
+          "pct_zxcvbn": 0.877
+        },
+        {
+          "password": "«ẩn: dạng llllllllll, dài 10»",
+          "markov_log10": 7.42,
+          "zxcvbn_log10": 10.0,
+          "pct_markov": 0.175,
+          "pct_zxcvbn": 0.929
+        },
+        {
+          "password": "«ẩn: dạng lllllllld, dài 9»",
+          "markov_log10": 6.95,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.113,
+          "pct_zxcvbn": 0.867
+        },
+        {
+          "password": "«ẩn: dạng llllllllld, dài 10»",
+          "markov_log10": 7.19,
+          "zxcvbn_log10": 9.15,
+          "pct_markov": 0.141,
+          "pct_zxcvbn": 0.883
+        },
+        {
+          "password": "«ẩn: dạng lllllllldd, dài 10»",
+          "markov_log10": 7.41,
+          "zxcvbn_log10": 9.68,
+          "pct_markov": 0.174,
+          "pct_zxcvbn": 0.914
+        },
+        {
+          "password": "«ẩn: dạng lllllslll, dài 9»",
+          "markov_log10": 6.13,
+          "zxcvbn_log10": 8.11,
+          "pct_markov": 0.034,
+          "pct_zxcvbn": 0.757
+        },
+        {
+          "password": "«ẩn: dạng LLLLLLLLLL, dài 10»",
+          "markov_log10": 7.13,
+          "zxcvbn_log10": 8.86,
+          "pct_markov": 0.134,
+          "pct_zxcvbn": 0.851
+        },
+        {
+          "password": "«ẩn: dạng lllllllldd, dài 10»",
+          "markov_log10": 6.65,
+          "zxcvbn_log10": 8.31,
+          "pct_markov": 0.078,
+          "pct_zxcvbn": 0.791
+        },
+        {
+          "password": "«ẩn: dạng llllllldd, dài 9»",
+          "markov_log10": 7.32,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.16,
+          "pct_zxcvbn": 0.867
+        },
+        {
+          "password": "«ẩn: dạng llllllldd, dài 9»",
+          "markov_log10": 7.38,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.168,
+          "pct_zxcvbn": 0.867
+        },
+        {
+          "password": "«ẩn: dạng llllllllddd, dài 11»",
+          "markov_log10": 7.72,
+          "zxcvbn_log10": 9.96,
+          "pct_markov": 0.227,
+          "pct_zxcvbn": 0.924
+        }
+      ],
+      "markov_stronger": [
+        {
+          "password": "«ẩn: dạng ddddddddddddddddddddddddddddd, dài 29»",
+          "markov_log10": 21.3,
+          "zxcvbn_log10": 2.54,
+          "pct_markov": 0.994,
+          "pct_zxcvbn": 0.001
+        },
+        {
+          "password": "«ẩn: dạng llllllllllllllllllll, dài 20»",
+          "markov_log10": 20.2,
+          "zxcvbn_log10": 3.32,
+          "pct_markov": 0.991,
+          "pct_zxcvbn": 0.004
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 19.85,
+          "zxcvbn_log10": 3.48,
+          "pct_markov": 0.99,
+          "pct_zxcvbn": 0.005
+        },
+        {
+          "password": "«ẩn: dạng lllllllllllllllllllllllllllllllll, dài 33»",
+          "markov_log10": 18.45,
+          "zxcvbn_log10": 2.6,
+          "pct_markov": 0.982,
+          "pct_zxcvbn": 0.001
+        },
+        {
+          "password": "«ẩn: dạng llllllllllllllllllllllllllllllllllllllll, dài 40»",
+          "markov_log10": 18.12,
+          "zxcvbn_log10": 2.68,
+          "pct_markov": 0.98,
+          "pct_zxcvbn": 0.001
+        },
+        {
+          "password": "«ẩn: dạng LLsLLdLL, dài 8»",
+          "markov_log10": 18.55,
+          "zxcvbn_log10": 3.56,
+          "pct_markov": 0.983,
+          "pct_zxcvbn": 0.005
+        },
+        {
+          "password": "«ẩn: dạng llllllllllll, dài 12»",
+          "markov_log10": 16.74,
+          "zxcvbn_log10": 3.6,
+          "pct_markov": 0.968,
+          "pct_zxcvbn": 0.006
+        },
+        {
+          "password": "«ẩn: dạng llllllllllllll, dài 14»",
+          "markov_log10": 15.9,
+          "zxcvbn_log10": 3.41,
+          "pct_markov": 0.956,
+          "pct_zxcvbn": 0.004
+        },
+        {
+          "password": "«ẩn: dạng LLLLLLLLLLLL, dài 12»",
+          "markov_log10": 15.96,
+          "zxcvbn_log10": 3.6,
+          "pct_markov": 0.957,
+          "pct_zxcvbn": 0.006
+        },
+        {
+          "password": "«ẩn: dạng llllllllllll, dài 12»",
+          "markov_log10": 17.12,
+          "zxcvbn_log10": 4.08,
+          "pct_markov": 0.972,
+          "pct_zxcvbn": 0.021
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 15.86,
+          "zxcvbn_log10": 3.93,
+          "pct_markov": 0.956,
+          "pct_zxcvbn": 0.014
+        },
+        {
+          "password": "«ẩn: dạng Llllllll, dài 8»",
+          "markov_log10": 17.0,
+          "zxcvbn_log10": 4.19,
+          "pct_markov": 0.971,
+          "pct_zxcvbn": 0.032
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 15.13,
+          "zxcvbn_log10": 3.48,
+          "pct_markov": 0.943,
+          "pct_zxcvbn": 0.005
+        },
+        {
+          "password": "«ẩn: dạng lLslL, dài 5»",
+          "markov_log10": 15.2,
+          "zxcvbn_log10": 3.8,
+          "pct_markov": 0.945,
+          "pct_zxcvbn": 0.007
+        },
+        {
+          "password": "«ẩn: dạng dllldlll, dài 8»",
+          "markov_log10": 18.48,
+          "zxcvbn_log10": 4.3,
+          "pct_markov": 0.983,
+          "pct_zxcvbn": 0.047
+        }
+      ]
+    },
+    "order3_test2": {
+      "order": 3,
+      "set": "test2",
+      "n": 20000,
+      "spearman": 0.7183209124048449,
+      "ci95_bootstrap": [
+        0.7113069109853334,
+        0.7251480646619686
+      ],
+      "ci95_fisher": [
+        0.7107123065071504,
+        0.7257614828396343
+      ],
+      "median_log10_markov": 10.439267059207829,
+      "median_log10_zxcvbn": 7.000000043429446,
+      "mean_diff_log10": 4.804584387643178,
+      "sd_diff_log10": 4.245218443340975,
+      "mc_rel_halfwidth_median": 0.005537473521658793,
+      "markov_weaker": [
+        {
+          "password": "«ẩn: dạng llllldllll, dài 10»",
+          "markov_log10": 6.45,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.031,
+          "pct_zxcvbn": 0.768
+        },
+        {
+          "password": "«ẩn: dạng lllllldddd, dài 10»",
+          "markov_log10": 7.51,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.119,
+          "pct_zxcvbn": 0.763
+        },
+        {
+          "password": "«ẩn: dạng lllllllld, dài 9»",
+          "markov_log10": 7.77,
+          "zxcvbn_log10": 8.27,
+          "pct_markov": 0.155,
+          "pct_zxcvbn": 0.797
+        },
+        {
+          "password": "«ẩn: dạng llllllddd, dài 9»",
+          "markov_log10": 7.99,
+          "zxcvbn_log10": 8.64,
+          "pct_markov": 0.187,
+          "pct_zxcvbn": 0.826
+        },
+        {
+          "password": "«ẩn: dạng lllllldd, dài 8»",
+          "markov_log10": 6.74,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.05,
+          "pct_zxcvbn": 0.685
+        },
+        {
+          "password": "«ẩn: dạng llllllldddd, dài 11»",
+          "markov_log10": 8.07,
+          "zxcvbn_log10": 8.75,
+          "pct_markov": 0.197,
+          "pct_zxcvbn": 0.832
+        },
+        {
+          "password": "«ẩn: dạng llllllddd, dài 9»",
+          "markov_log10": 7.7,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.146,
+          "pct_zxcvbn": 0.763
+        },
+        {
+          "password": "«ẩn: dạng llllllllll, dài 10»",
+          "markov_log10": 8.66,
+          "zxcvbn_log10": 9.4,
+          "pct_markov": 0.278,
+          "pct_zxcvbn": 0.883
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 8.15,
+          "zxcvbn_log10": 8.42,
+          "pct_markov": 0.208,
+          "pct_zxcvbn": 0.81
+        },
+        {
+          "password": "«ẩn: dạng llllllll, dài 8»",
+          "markov_log10": 7.26,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.092,
+          "pct_zxcvbn": 0.685
+        },
+        {
+          "password": "«ẩn: dạng lllllldd, dài 8»",
+          "markov_log10": 7.29,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.096,
+          "pct_zxcvbn": 0.685
+        },
+        {
+          "password": "«ẩn: dạng llllllddd, dài 9»",
+          "markov_log10": 7.94,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.179,
+          "pct_zxcvbn": 0.763
+        },
+        {
+          "password": "«ẩn: dạng lllllllll, dài 9»",
+          "markov_log10": 8.65,
+          "zxcvbn_log10": 9.0,
+          "pct_markov": 0.275,
+          "pct_zxcvbn": 0.854
+        },
+        {
+          "password": "«ẩn: dạng lllllddd, dài 8»",
+          "markov_log10": 7.4,
+          "zxcvbn_log10": 8.0,
+          "pct_markov": 0.107,
+          "pct_zxcvbn": 0.685
+        },
+        {
+          "password": "«ẩn: dạng lllllllddd, dài 10»",
+          "markov_log10": 8.12,
+          "zxcvbn_log10": 8.11,
+          "pct_markov": 0.204,
+          "pct_zxcvbn": 0.781
+        }
+      ],
+      "markov_stronger": [
+        {
+          "password": "«ẩn: dạng lddlddlddlddldd, dài 15»",
+          "markov_log10": 27.46,
+          "zxcvbn_log10": 3.7,
+          "pct_markov": 0.977,
+          "pct_zxcvbn": 0.004
+        },
+        {
+          "password": "«ẩn: dạng LlllLlllLlll, dài 12»",
+          "markov_log10": 26.54,
+          "zxcvbn_log10": 4.48,
+          "pct_markov": 0.974,
+          "pct_zxcvbn": 0.052
+        },
+        {
+          "password": "«ẩn: dạng Lllllllll, dài 9»",
+          "markov_log10": 19.06,
+          "zxcvbn_log10": 4.46,
+          "pct_markov": 0.903,
+          "pct_zxcvbn": 0.051
+        },
+        {
+          "password": "«ẩn: dạng ldlddlldlddl, dài 12»",
+          "markov_log10": 16.44,
+          "zxcvbn_log10": 2.29,
+          "pct_markov": 0.844,
+          "pct_zxcvbn": 0.0
+        },
+        {
+          "password": "«ẩn: dạng ddddddddddddddddl, dài 17»",
+          "markov_log10": 16.9,
+          "zxcvbn_log10": 4.05,
+          "pct_markov": 0.857,
+          "pct_zxcvbn": 0.02
+        },
+        {
+          "password": "«ẩn: dạng llllllllll, dài 10»",
+          "markov_log10": 16.96,
+          "zxcvbn_log10": 4.18,
+          "pct_markov": 0.859,
+          "pct_zxcvbn": 0.027
+        },
+        {
+          "password": "«ẩn: dạng lddlldlddlld, dài 12»",
+          "markov_log10": 16.17,
+          "zxcvbn_log10": 3.72,
+          "pct_markov": 0.835,
+          "pct_zxcvbn": 0.004
+        },
+        {
+          "password": "«ẩn: dạng ddLlllllll, dài 10»",
+          "markov_log10": 23.83,
+          "zxcvbn_log10": 5.21,
+          "pct_markov": 0.96,
+          "pct_zxcvbn": 0.135
+        },
+        {
+          "password": "«ẩn: dạng LllllLllll, dài 10»",
+          "markov_log10": 28.24,
+          "zxcvbn_log10": 5.3,
+          "pct_markov": 0.978,
+          "pct_zxcvbn": 0.156
+        },
+        {
+          "password": "«ẩn: dạng slldllldld, dài 10»",
+          "markov_log10": 16.63,
+          "zxcvbn_log10": 4.34,
+          "pct_markov": 0.85,
+          "pct_zxcvbn": 0.042
+        },
+        {
+          "password": "«ẩn: dạng lllslldll, dài 9»",
+          "markov_log10": 16.9,
+          "zxcvbn_log10": 4.47,
+          "pct_markov": 0.857,
+          "pct_zxcvbn": 0.051
+        },
+        {
+          "password": "«ẩn: dạng Llllllllldddd, dài 13»",
+          "markov_log10": 23.28,
+          "zxcvbn_log10": 5.31,
+          "pct_markov": 0.956,
+          "pct_zxcvbn": 0.158
+        },
+        {
+          "password": "«ẩn: dạng lllllllllld, dài 11»",
+          "markov_log10": 20.22,
+          "zxcvbn_log10": 5.12,
+          "pct_markov": 0.921,
+          "pct_zxcvbn": 0.128
+        },
+        {
+          "password": "«ẩn: dạng lllllllllllllll, dài 15»",
+          "markov_log10": 16.71,
+          "zxcvbn_log10": 4.66,
+          "pct_markov": 0.852,
+          "pct_zxcvbn": 0.064
+        },
+        {
+          "password": "«ẩn: dạng llLlL, dài 5»",
+          "markov_log10": 17.82,
+          "zxcvbn_log10": 5.0,
+          "pct_markov": 0.88,
+          "pct_zxcvbn": 0.097
+        }
+      ]
+    }
+  },
+  "policy_table": [
+    {
+      "policy": "8–16, đủ 4 lớp (94 ký tự)",
+      "entropy_bits": 104.60749030614595,
+      "n_valid": 331,
+      "fraction_of_test": 0.00331,
+      "median_log2_guesses": 49.244687723696686,
+      "p10_log2_guesses": 33.52195305508114,
+      "p90_log2_guesses": 74.44701026135237,
+      "frac_below_H_minus_10": 0.9788519637462235,
+      "frac_within_1e9": 0.02416918429003021,
+      "frac_within_1e12": 0.256797583081571
+    },
+    {
+      "policy": "12–16, thường+hoa+số",
+      "entropy_bits": 95.20060303058267,
+      "n_valid": 335,
+      "fraction_of_test": 0.00335,
+      "median_log2_guesses": 54.44198473705317,
+      "p10_log2_guesses": 40.15296303399875,
+      "p90_log2_guesses": 75.69296771062592,
+      "frac_below_H_minus_10": 0.9582089552238806,
+      "frac_within_1e9": 0.0,
+      "frac_within_1e12": 0.07761194029850746
+    },
+    {
+      "policy": "đúng 6 chữ thường",
+      "entropy_bits": 28.202638308846552,
+      "n_valid": 4154,
+      "fraction_of_test": 0.04154,
+      "median_log2_guesses": 24.09425353699301,
+      "p10_log2_guesses": 20.12907024829293,
+      "p90_log2_guesses": 29.673951454625765,
+      "frac_below_H_minus_10": 0.023110255175734232,
+      "frac_within_1e9": 0.9056331246990852,
+      "frac_within_1e12": 0.9975926817525277
+    },
+    {
+      "policy": "8–12, tuỳ ý 94 ký tự (chỉ độ dài)",
+      "entropy_bits": 78.67049626050468,
+      "n_valid": 59752,
+      "fraction_of_test": 0.59752,
+      "median_log2_guesses": 32.4751896639621,
+      "p10_log2_guesses": 26.23979353232582,
+      "p90_log2_guesses": 43.10084002110677,
+      "frac_below_H_minus_10": 0.9962344356674253,
+      "frac_within_1e9": 0.3062826348908823,
+      "frac_within_1e12": 0.83250769848708
+    },
+    {
+      "policy": "đúng 4 chữ số (PIN)",
+      "entropy_bits": 13.287712379549449,
+      "n_valid": 44,
+      "fraction_of_test": 0.00044,
+      "median_log2_guesses": 14.004273547031875,
+      "p10_log2_guesses": 12.073704635670659,
+      "p90_log2_guesses": 15.342112470756913,
+      "frac_below_H_minus_10": 0.0,
+      "frac_within_1e9": 1.0,
+      "frac_within_1e12": 1.0
+    }
+  ],
+  "elapsed_seconds_busy_machine": 141.7677705729999
+}

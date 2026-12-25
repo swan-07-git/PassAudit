@@ -1,0 +1,15 @@
+name = "PassAudit"
+defaultTargets = ["PassAudit"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "PassAudit"
+# Mathlib dùng hệ thống `module`; thư viện nhỏ này không cần nên tắt cảnh báo import.
+allowNonModules = true

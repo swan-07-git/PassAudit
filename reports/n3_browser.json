@@ -1,0 +1,68 @@
+{
+ "env": {
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "playwright_chromium": "chromium"
+ },
+ "web": {
+  "keystrokes": 288,
+  "handler_ms": {
+   "n": 288,
+   "median_ms": 0.7,
+   "p95_ms": 1.2,
+   "p99_ms": 3.07,
+   "max_ms": 4.4
+  },
+  "frame_ms": {
+   "n": 288,
+   "median_ms": 24.0,
+   "p95_ms": 32.5,
+   "p99_ms": 33.0,
+   "max_ms": 33.2
+  },
+  "requests_total": 11,
+  "requests_while_typing": 0,
+  "websockets": [],
+  "origins": [
+   "127.0.0.1:8766"
+  ],
+  "non_get_requests": [],
+  "requests_containing_password": [],
+  "resources": [
+   "/audit/",
+   "/data/bloom.bin",
+   "/data/common_passwords.txt",
+   "/data/english_words.txt",
+   "/data/markov_model.bin",
+   "/data/markov_rank_table.json",
+   "/data/vi_syllables.txt",
+   "/js/audit.js",
+   "/js/chunk-EC5GZ4AC.js",
+   "/js/chunk-RPQBG3XR.js",
+   "/site.css"
+  ]
+ },
+ "extension": {
+  "extension_id": "aomifonijppefmfjneeleheipfmhknpk",
+  "popup_keystrokes": 91,
+  "popup_roundtrip_ms": {
+   "n": 91,
+   "median_ms": 31.1,
+   "p95_ms": 31.6,
+   "p99_ms": 31.71,
+   "max_ms": 31.7
+  },
+  "cold_start_ms": [
+   136.4,
+   143.8,
+   137.2
+  ],
+  "popup_shows_verdict": true,
+  "content_script_badge_shown": true,
+  "requests_while_typing_non_extension": [],
+  "requests_containing_password": [],
+  "manifest_permissions": [],
+  "manifest_host_permissions": null,
+  "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+ }
+}

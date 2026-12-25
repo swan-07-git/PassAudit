@@ -1,0 +1,15 @@
+# Phụ thuộc phát triển/kiểm thử. scipy CHỈ dùng đối chứng hàm χ² trong test (R1); lõi tự cài đặt.
+-r requirements.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+coverage==7.18.0
+hypothesis==6.177.1
+mypy==2.5.0
+httpx==0.29.0
+scipy==1.18.1
+numpy==2.5.5
+# đối chiếu/kiểm chứng và đóng gói (phần của Nga, Phương)
+zxcvbn==4.5.0
+mmh3==5.3.2
+Pillow==13.0.0
+

@@ -1,0 +1,30 @@
+{
+  "built_utc": "2026-12-24T06:47:15Z",
+  "m_bits": 159999744,
+  "k": 11,
+  "n": 10000000,
+  "file_bytes": 20000000,
+  "sha256": "bd5d353dbf626db57e4000ec7434a888dfcda16bf2c8ed3af5cb8079d7c6acc2",
+  "hash": "murmur3_x86_32 double hashing (seeds 0, 0x9747b28c), vị trí i = (h1 + i*h2) mod m",
+  "bits_per_item": 15.9999744,
+  "fill_ratio": 0.4971514329422927,
+  "theoretical_fpr_approx": 0.0004587163444751973,
+  "skipped": {
+    "duplicates": 625529,
+    "bad_utf8": 123,
+    "empty": 2
+  },
+  "taken_per_source": {
+    "xato10m.txt": 5189401,
+    "rockyou.txt": 4810599
+  },
+  "sources": {
+    "xato10m.txt": {
+      "sha256": "c95989fecfae9c91aa9f5c730344d5cabd6335bb094c9c60aba16bf1742a72fe"
+    },
+    "rockyou.txt": {
+      "sha256": "6dfa76aa0e02303994fd1062d0ac983f0b69ece5474d85a5bba36362e19c1076"
+    }
+  },
+  "build_seconds_busy_machine": 58.7
+}

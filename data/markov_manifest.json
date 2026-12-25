@@ -1,0 +1,19 @@
+{
+  "source": "rockyou.txt (SecLists, MIT) truy cập 23/12/2026",
+  "order": 2,
+  "n_train": 14329011,
+  "n_mc_samples": 4000000,
+  "seed": 20261224,
+  "smoothing": "Witten–Bell",
+  "files": {
+    "markov_model.bin": {
+      "bytes": 1769472,
+      "sha256": "b102c4b799ab7a37b462ce4d510390bdd878040619d328b19636ec1a745ff690"
+    },
+    "markov_rank_table.json": {
+      "bytes": 27791,
+      "sha256": "670f6a0acca7b3449e274a65ee6133517996e179ab47cbe79998a79cb9ea52fd"
+    }
+  },
+  "note": "Mô hình chỉ chứa bảng chi phí nguyên (xác suất ký tự theo ngữ cảnh), không chứa mật khẩu nào."
+}

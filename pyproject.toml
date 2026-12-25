@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "passaudit"
+version = "0.1.0"
+description = "PassAudit — đánh giá chính sách mật khẩu bằng phép đếm (Đề tài 15, Toán rời rạc)"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.168.3",
+  "uvicorn==0.58.0",
+  "pydantic==2.14.4",
+]
+
+[tool.setuptools.packages.find]
+include = ["passaudit*"]
+
+[tool.setuptools.package-data]
+passaudit = ["web/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: kiểm thử chạy lâu (vét cạn toàn bộ, χ²)",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["passaudit"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_also = [
+  "if __name__ == .__main__.:",
+  "assert .*  # tổng",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["passaudit"]
+warn_unused_ignores = true
+
+[tool.mutmut]
+# Kiểm thử đột biến (R3) trên mô-đun lõi đếm bằng bù trừ. Chạy: mutmut run && mutmut results
+paths_to_mutate = ["passaudit/policy/counting.py"]
+tests_dir = ["tests/"]
+also_copy = ["passaudit/", "pyproject.toml"]
+pytest_add_cli_args = ["-m", "not slow", "-p", "no:warnings", "-p", "no:cacheprovider"]
+mutate_only_covered_lines = true

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PassAudit · Đánh giá mật khẩu bằng phép đếm</title>
+  <meta name="description" content="PassAudit: đếm chính xác số mật khẩu của một chính sách, chấm mật khẩu cục bộ, Bloom 10 triệu mật khẩu lộ, PIN và mẫu mở khóa.">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="home">
+  <main class="wrap">
+    <section class="hero">
+      <h1>Đo độ mạnh mật khẩu bằng <span class="accent">phép đếm</span>, không phải cảm tính.</h1>
+      <p class="lede">PassAudit đếm chính xác bao nhiêu mật khẩu thoả một chính sách (nguyên lý bù trừ + ô-tô-mát), so sánh các chính sách, chấm một mật khẩu cụ thể ngay trong trình duyệt và kiểm tra nó với 10 triệu mật khẩu đã bị lộ — mà <strong>không gửi mật khẩu đi đâu cả</strong>.</p>
+      <div class="cta"><a class="btn primary" href="/audit/">Kiểm tra một mật khẩu</a><a class="btn" href="/policy/">Soạn chính sách</a><a class="btn" href="/acceptance/">Xem nghiệm thu</a></div>
+    </section>
+
+    <section class="card facts" aria-label="Số liệu chính">
+      <div class="fact"><b>10⁷</b><span>mật khẩu lộ trong bộ lọc Bloom 20 MB</span></div>
+      <div class="fact"><b>0</b><span>âm tính giả (đã kiểm trên cả 10⁷)</span></div>
+      <div class="fact"><b>389 112</b><span>mẫu mở khóa Android dài 4–9</span></div>
+      <div class="fact"><b>4096</b><span>âm tiết tiếng Việt = 12 bit mỗi từ</span></div>
+      <div class="fact"><b>0 B</b><span>mật khẩu gửi lên máy chủ</span></div>
+    </section>
+
+    <section class="tiles" aria-label="Các công cụ">
+      <a class="tile" href="/policy/"><div class="ic">📐</div><h2>Chính sách mật khẩu</h2><p>Đếm chính xác (F1), so sánh hai chính sách và thời gian dò vét cạn (F2), giới hạn lặp và cấm chuỗi con bằng ô-tô-mát.</p></a>
+      <a class="tile" href="/audit/"><div class="ic">🔎</div><h2>Kiểm tra mật khẩu</h2><p>Từ điển, leet, bàn phím, ngày tháng (F3); Markov + Monte Carlo (F5); Bloom 10⁷ (F6). Chạy cục bộ.</p></a>
+      <a class="tile" href="/generate/"><div class="ic">🎲</div><h2>Sinh mật khẩu</h2><p>Cụm từ tiếng Việt 4096 âm tiết và mật khẩu ngẫu nhiên <em>đều</em> theo chính sách (F4).</p></a>
+      <a class="tile" href="/pins/"><div class="ic">🔢</div><h2>PIN &amp; mẫu mở khóa</h2><p>Lưới 3×3 với quy tắc không nhảy qua điểm chưa dùng; thống kê theo độ dài (F7).</p></a>
+    </section>
+
+    <section class="card">
+      <h2>Vì sao tin được kết quả?</h2>
+      <ul class="tips">
+        <li><strong>Đếm chính xác bằng số nguyên lớn</strong>, đối chiếu vét cạn trên mọi chính sách |Σ| ≤ 6, ℓ ≤ 7 — không có sai khác.</li>
+        <li><strong>Bản Python và TypeScript cho cùng kết quả</strong> trên 401 mật khẩu thử, cùng 200+ ca Markov và các vectơ băm murmur3.</li>
+        <li><strong>Số liệu đo thật, nêu cả giới hạn</strong>: tương quan Spearman với zxcvbn chỉ khoảng 0,65–0,72, và được báo cáo đúng như vậy.</li>
+        <li><strong>Không có điểm cuối nào nhận mật khẩu</strong>; trang Kiểm tra có bộ đếm yêu cầu mạng để bạn tự xác minh.</li>
+      </ul>
+    </section>
+  </main>
+  <p class="wrap foot">PassAudit — Toán rời rạc, Đề tài 15 · Nguyễn Thị Thanh Hằng · Nguyễn Thị Thiên Nga · Đỗ Hoài Phương.</p>
+  <script type="module" src="/js/nav.js"></script>
+</body>
+</html>
