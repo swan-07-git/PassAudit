@@ -71,4 +71,4 @@ jobs:
       - name: Biên dịch
         run: lake build
       - name: Không sorry/axiom, và chỉ phụ thuộc propext, Classical.choice, Quot.sound
-         run: bash check_no_sorry.sh
+        run: bash check_no_sorry.sh
