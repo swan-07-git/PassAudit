@@ -16,9 +16,9 @@ async function getText(env: Env, name: string): Promise<string> {
 export async function loadWordlist(env: Env): Promise<string[]> {
   return parseWordList(await getText(env, "vi_wordlist.txt"));
 }
-export async function loadAudit(env: Env): Promise<AuditData> {
+export async function loadAudit(env: Env, fast = false): Promise<AuditData> {
   const [a, b, c] = await Promise.all(["common_passwords.txt", "english_words.txt", "vi_syllables.txt"].map((n) => getText(env, n)));
-  return buildAuditData(parseWordList(a!), parseWordList(b!), parseWordList(c!));
+  return buildAuditData(parseWordList(a!), parseWordList(b!), parseWordList(c!), fast);
 }
 export async function loadMarkov(env: Env): Promise<MarkovEstimator> {
   const [table, bin] = await Promise.all([

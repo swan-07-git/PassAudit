@@ -17,7 +17,7 @@ export interface Verdict {
 
 export class AnalysisEngine {
   bloom: Bloom | null = null;
-  constructor(readonly data: AuditData, readonly markov: MarkovEstimator | null) {}
+  constructor(public data: AuditData, readonly markov: MarkovEstimator | null) {}
 
   run(password: string): Verdict {
     const truncated = Array.from(password).length > MAX_LEN;

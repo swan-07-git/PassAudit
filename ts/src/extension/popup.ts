@@ -14,7 +14,11 @@ async function run(): Promise<void> {
   const reply = (await chrome.runtime.sendMessage({ type: "analyze", password: pw })) as Reply | undefined;
   if (my !== seq) return;
   if (!reply || !reply.ok) { out.replaceChildren(h("div", { class: "alert" }, reply && !reply.ok ? reply.error : "Đang nạp dữ liệu… thử lại sau giây lát.")); return; }
-  renderVerdict(out, reply.verdict as Verdict, pw.length > 0, "on");
+  renderVerdict(out, reply.verdict as Verdict, pw.length > 0, reply.pending ? "loading" : "on");
+  if (reply.pending && pw) {
+    const next = (await chrome.runtime.sendMessage({ type: "analyze", password: pw, wait: true })) as Reply | undefined;
+    if (my === seq && next?.ok) renderVerdict(out, next.verdict as Verdict, true, "on");
+  }
 }
 input.addEventListener("input", () => { void run(); });
 void run();

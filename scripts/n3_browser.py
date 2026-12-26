@@ -124,6 +124,14 @@ async def extension_part(p, tmp: Path) -> dict:
             cold.append(await pop.evaluate("""async () => { const t0 = performance.now();
                 const r = await chrome.runtime.sendMessage({type: 'analyze', password: 'P@ssw0rd2026'});
                 if (!r || !r.ok) throw new Error('không trả lời'); return performance.now() - t0; }"""))
+        # như khi dùng thật: chọn ô mật khẩu (gửi tin rỗng để đánh thức), 300 ms sau mới gõ ký tự đầu
+        focus: list[float] = []
+        for _ in range(3):
+            await cdp.send("ServiceWorker.stopAllWorkers")
+            await pop.wait_for_timeout(500)
+            focus.append(await pop.evaluate("""async () => { await chrome.runtime.sendMessage({type: 'analyze', password: ''});
+                await new Promise(r => setTimeout(r, 300)); const t0 = performance.now();
+                await chrome.runtime.sendMessage({type: 'analyze', password: 'P'}); return performance.now() - t0; }"""))
         # content script: gõ vào ô mật khẩu của trang giả và so ảnh vùng bên dưới ô
         box = await page.locator("#p").bounding_box()
         clip = {"x": 0, "y": box["y"] + box["height"], "width": 400, "height": 90}
@@ -139,7 +147,7 @@ async def extension_part(p, tmp: Path) -> dict:
         leaked = [r["url"] for r in reqs if contains_secret(r["url"] + r["post"] + r["headers"], forms)]
         manifest = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))
         return {
-            "extension_id": ext_id, "popup_keystrokes": len(lat), "popup_roundtrip_ms": stats(lat), "cold_start_ms": [round(c, 1) for c in cold], "popup_shows_verdict": "lần đoán" in pop_text,
+            "extension_id": ext_id, "popup_keystrokes": len(lat), "popup_roundtrip_ms": stats(lat), "cold_start_ms": [round(c, 1) for c in cold], "first_key_after_focus_ms": [round(c, 1) for c in focus], "popup_shows_verdict": "lần đoán" in pop_text,
             "content_script_badge_shown": badge_shown, "requests_while_typing_non_extension": [r["url"] for r in non_ext],
             "requests_containing_password": leaked, "manifest_permissions": manifest.get("permissions"), "manifest_host_permissions": manifest.get("host_permissions"),
             "csp": manifest["content_security_policy"]["extension_pages"],
@@ -175,6 +183,7 @@ async def main() -> None:
     if "popup_roundtrip_ms" in x:
         md += [f"* {x['popup_keystrokes']} lần gõ trong popup; vòng tin nhắn tới service worker + vẽ: trung vị {x['popup_roundtrip_ms']['median_ms']} ms, p99 {x['popup_roundtrip_ms']['p99_ms']} ms, lớn nhất {x['popup_roundtrip_ms']['max_ms']} ms (đã gồm ≈ 2 khung hình chờ vẽ).",
                f"* Khởi động nguội (service worker bị tắt, phải nạp lại 22 MB dữ liệu): {x.get('cold_start_ms')} ms cho lần chấm đầu — chỉ xảy ra ở lần gõ đầu sau khi nhàn rỗi.",
+               f"* Lần gõ đầu sau khi chọn ô mật khẩu (service worker vừa bị tắt): {x.get('first_key_after_focus_ms')} ms.",
                f"* Content script hiện huy hiệu khi gõ vào ô mật khẩu của trang thử: {x['content_script_badge_shown']}.",
                f"* Yêu cầu mạng ngoài `chrome-extension://` trong lúc gõ: **{len(x['requests_while_typing_non_extension'])}**; yêu cầu chứa mật khẩu: **{len(x['requests_containing_password'])}**.",
                f"* Manifest: permissions = {x['manifest_permissions']}, host_permissions = {x['manifest_host_permissions']}; CSP trang tiện ích: `{x['csp']}`.",

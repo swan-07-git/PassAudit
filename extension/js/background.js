@@ -172,14 +172,38 @@
     if (chars.some((ch) => ch.codePointAt(0) >= 128)) c += 100;
     return Math.max(c, 1);
   }
-  function buildAuditData(passwords, english, vietnamese) {
+  var SubstringScan = class {
+    words = /* @__PURE__ */ new Set();
+    longest = 0;
+    constructor(patterns) {
+      for (const p of patterns) {
+        const n = cpLen(p);
+        if (n < MIN_TOKEN) continue;
+        this.words.add(p);
+        if (n > this.longest) this.longest = n;
+      }
+    }
+    findAll(text) {
+      const out = [];
+      const low = text.map((c) => foldText(c));
+      for (let end = 1; end <= text.length; end++) {
+        for (let start = Math.max(0, end - this.longest); start <= end - MIN_TOKEN; start++) {
+          const w = low.slice(start, end).join("");
+          if (this.words.has(w)) out.push({ start, endExclusive: end, pattern: w, index: 0 });
+        }
+      }
+      return out;
+    }
+  };
+  function buildAuditData(passwords, english, vietnamese, fast = false) {
+    const matcher = (keys) => fast ? new SubstringScan(keys) : new AhoCorasick(keys.filter((w) => cpLen(w) >= MIN_TOKEN), true);
     const dicts = [];
     for (const [name, words] of [["passwords", passwords], ["english", english]]) {
       const rank = /* @__PURE__ */ new Map();
       words.forEach((w, i) => {
         if (!rank.has(w)) rank.set(w, i + 1);
       });
-      dicts.push({ name, ac: new AhoCorasick([...rank.keys()].filter((w) => cpLen(w) >= MIN_TOKEN), true), rank });
+      dicts.push({ name, ac: matcher([...rank.keys()]), rank });
     }
     const vr = /* @__PURE__ */ new Map();
     vietnamese.forEach((w, i) => {
@@ -189,7 +213,7 @@
       const s = stripMarks(w);
       if (s !== w && (!vr.has(s) || vr.get(s) > i + 1)) vr.set(s, i + 1);
     });
-    dicts.push({ name: "vietnamese", ac: new AhoCorasick([...vr.keys()].filter((w) => cpLen(w) >= MIN_TOKEN), true), rank: vr });
+    dicts.push({ name: "vietnamese", ac: matcher([...vr.keys()]), rank: vr });
     return { dictionaries: dicts };
   }
   function parseWordList(text) {
@@ -743,9 +767,9 @@
     if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
     return r.text();
   }
-  async function loadAudit(env2) {
+  async function loadAudit(env2, fast = false) {
     const [a, b, c] = await Promise.all(["common_passwords.txt", "english_words.txt", "vi_syllables.txt"].map((n) => getText(env2, n)));
-    return buildAuditData(parseWordList(a), parseWordList(b), parseWordList(c));
+    return buildAuditData(parseWordList(a), parseWordList(b), parseWordList(c), fast);
   }
   async function loadMarkov(env2) {
     const [table, bin] = await Promise.all([
@@ -780,22 +804,35 @@
   // src/extension/background.ts
   var env = { url: (p) => chrome.runtime.getURL(`data/${p}`) };
   var ready = null;
+  var full = null;
   function engine() {
     ready ??= (async () => {
-      const [data, markov] = await Promise.all([loadAudit(env), loadMarkov(env)]);
-      const e = new AnalysisEngine(data, markov);
-      e.bloom = await loadBloom(env);
-      return e;
+      const [data, markov] = await Promise.all([loadAudit(env, true), loadMarkov(env)]);
+      return new AnalysisEngine(data, markov);
     })().catch((err) => {
       ready = null;
       throw err;
     });
     return ready;
   }
+  function complete() {
+    full ??= (async () => {
+      const e = await engine();
+      e.bloom = await loadBloom(env);
+      e.data = await loadAudit(env);
+    })().catch((err) => {
+      full = null;
+      throw err;
+    });
+    return full;
+  }
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id || msg?.type !== "analyze" || typeof msg.password !== "string") return false;
-    engine().then((e) => sendResponse({ ok: true, verdict: e.run(msg.password) })).catch((err) => sendResponse({ ok: false, error: String(err) }));
+    (msg.wait ? complete().then(engine) : engine()).then((e) => {
+      sendResponse({ ok: true, verdict: e.run(msg.password), pending: e.bloom === null });
+      setTimeout(() => void complete(), 0);
+    }).catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   });
-  void engine();
+  setTimeout(() => void complete(), 0);
 })();

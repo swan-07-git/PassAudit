@@ -216,7 +216,11 @@
       out.replaceChildren(h("div", { class: "alert" }, reply && !reply.ok ? reply.error : "\u0110ang n\u1EA1p d\u1EEF li\u1EC7u\u2026 th\u1EED l\u1EA1i sau gi\xE2y l\xE1t."));
       return;
     }
-    renderVerdict(out, reply.verdict, pw.length > 0, "on");
+    renderVerdict(out, reply.verdict, pw.length > 0, reply.pending ? "loading" : "on");
+    if (reply.pending && pw) {
+      const next = await chrome.runtime.sendMessage({ type: "analyze", password: pw, wait: true });
+      if (my === seq && next?.ok) renderVerdict(out, next.verdict, true, "on");
+    }
   }
   input.addEventListener("input", () => {
     void run();

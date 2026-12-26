@@ -48,21 +48,27 @@ function render(input: HTMLElement, v: { score: number; leaked: boolean | null; 
   place(input);
 }
 
-async function onInput(e: Event): Promise<void> {
+async function onInput(e: Event, wait = false): Promise<void> {
   const t = e.target;
   if (!(t instanceof HTMLInputElement) || t.type !== "password") return;
   const my = ++seq;
   clearTimeout(hideTimer);
   if (!t.value) { host?.remove(); host = shadow = null; return; }
   try {
-    const reply = (await chrome.runtime.sendMessage({ type: "analyze", password: t.value })) as Reply | undefined;
+    const reply = (await chrome.runtime.sendMessage({ type: "analyze", password: t.value, wait })) as Reply | undefined;
     if (my !== seq || !reply || !reply.ok) return;
     const v = reply.verdict;
     const first = v.result.warnings.find((w) => ["top100_password", "common_password", "dictionary", "leet", "keyboard", "date", "short"].includes(w));
     const WARN: Record<string, string> = { top100_password: "Nằm trong 100 mật khẩu phổ biến nhất.", common_password: "Là mật khẩu phổ biến.", dictionary: "Chứa từ trong từ điển.", leet: "Thay ký tự kiểu a→@ rất dễ đoán.", keyboard: "Có dãy phím liền kề.", date: "Chứa ngày tháng.", short: "Quá ngắn." };
     render(t, { score: v.score, leaked: v.leaked, finalLog10: v.finalLog10, ...(first ? { warn: WARN[first]! } : {}) });
     hideTimer = window.setTimeout(() => { host?.remove(); host = shadow = null; }, 6000);
+    if (reply.pending && !wait) void onInput(e, true);
   } catch { /* tiện ích bị tải lại: bỏ qua */ }
 }
+// Người dùng vừa chọn ô mật khẩu: đánh thức service worker (mật khẩu rỗng) để dữ liệu nạp xong trước lần gõ đầu.
+document.addEventListener("focusin", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLInputElement && t.type === "password") void chrome.runtime.sendMessage({ type: "analyze", password: "" }).catch(() => {});
+}, true);
 document.addEventListener("input", (e) => { void onInput(e); }, true);
 document.addEventListener("blur", () => { hideTimer = window.setTimeout(() => { host?.remove(); host = shadow = null; }, 800); }, true);

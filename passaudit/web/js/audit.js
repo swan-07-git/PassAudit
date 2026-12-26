@@ -7,7 +7,7 @@ import {
   loadWordlist,
   scoreOf,
   webEnv
-} from "./chunk-6N434LJQ.js";
+} from "./chunk-NG65URIF.js";
 import {
   append,
   clear,
