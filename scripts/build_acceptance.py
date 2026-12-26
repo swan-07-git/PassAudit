@@ -72,29 +72,32 @@ def main() -> None:
     add("N3", "Bloom ≥ 10⁷, ≤ 20 MB, FPR khớp lý thuyết", "≥ 10⁷ mật khẩu lộ, ≤ 20 MB, FPR đo khớp lý thuyết.",
         f"n = 10⁷, {bloom['file_bytes']:,} byte (20 MB thập phân); FPR đo ≈ 0,0456 % và 0,0445 %, lý thuyết 0,0459 % (trong CI 95 %).".replace(",000,000", " 000 000"), ["reports/n3_bloom.md"])
     cold = max(ext["cold_start_ms"])
+    first = max(ext["first_key_after_focus_ms"])
+    worst = max(web["frame_ms"]["max_ms"], ext["popup_roundtrip_ms"]["max_ms"], cold, first)
+    leaks = len(web["requests_containing_password"]) + len(ext["requests_containing_password"])
     add("N3b", "Phản hồi < 50 ms, không gửi dữ liệu", "< 50 ms mỗi lần gõ; kiểm chứng bằng theo dõi mạng của trình duyệt.",
-        f"Xử lý p99 {vn(web['handler_ms']['p99_ms'])} ms (đến khung hình vẽ p99 {vn(web['frame_ms']['p99_ms'], 1)} ms); popup tiện ích p99 {vn(ext['popup_roundtrip_ms']['p99_ms'], 1)} ms; "
-        f"yêu cầu mạng khi gõ: {web['requests_while_typing']}; yêu cầu chứa mật khẩu: {len(web['requests_containing_password']) + len(ext['requests_containing_password'])}. Đo trên máy dựng (Chromium headless). "
-        f"NGOẠI LỆ: lần gõ đầu sau khi trình duyệt tắt service worker vì nhàn rỗi phải nạp lại dữ liệu, đo được tới {cold:.0f} ms (> 50 ms). Huy hiệu trên trang dùng cùng đường tin nhắn nhưng chưa đo riêng độ trễ.",
-        ["reports/n3_browser.md", "scripts/n3_browser.py"], "partial")
+        f"Trang web: xử lý p99 {vn(web['handler_ms']['p99_ms'])} ms, đến khung hình vẽ lớn nhất {vn(web['frame_ms']['max_ms'], 1)} ms. Tiện ích: popup lớn nhất {vn(ext['popup_roundtrip_ms']['max_ms'], 1)} ms; "
+        f"khởi động nguội (3 lần) lớn nhất {vn(cold, 1)} ms; lần gõ đầu sau khi chọn ô mật khẩu {vn(first, 1)} ms. Yêu cầu mạng khi gõ: {web['requests_while_typing']}; yêu cầu chứa mật khẩu: {leaks}. "
+        "Đo trên Windows 11 bằng Chromium của Playwright; độ trễ huy hiệu trên trang chưa đo riêng.",
+        ["reports/n3_browser.md", "scripts/n3_browser.py"], "done" if worst < 50 and not web["requests_while_typing"] and not leaks else "partial")
 
     add("R2", "Hợp đồng REST, không nhận mật khẩu", "API kiểm tra dữ liệu vào; không có điểm cuối nhận mật khẩu cần chấm.",
         "Có test cho dữ liệu sai và danh sách route.", ["tests/test_api.py"])
     add("R3", "Độ phủ và kiểm thử đột biến", "Độ phủ nhánh ≥ 85 %; kiểm thử đột biến lõi.",
-        "Độ phủ nhánh+dòng 97 % toàn gói. Đột biến: counting 257/262, Bloom 291/317, PIN/mẫu 355/376. Audit, Markov, automata chưa chạy đột biến.",
-        ["reports/mutation_counting.md", "reports/mutation_bloom.md", "reports/mutation_pins.md"], "partial")
+        "Độ phủ nhánh+dòng 97 % toàn gói. Đột biến bị phát hiện: counting 257/262, Bloom 291/317, PIN/mẫu 355/376, Aho–Corasick 198/223, Hopcroft 255/316, Markov model 428/497, Monte Carlo 77/102, stats 96/124, audit 1071/1550 (69 %, còn yếu nhất).",
+        ["reports/mutation_counting.md", "reports/mutation_bloom.md", "reports/mutation_pins.md", "reports/mutation_rest.md"])
     add("R5", "Danh mục dữ liệu", "Nguồn, giấy phép, ngày truy cập, mã băm.", "Đủ; lưu ý GPL-2.0 (danh sách tiếng Việt) và điều kiện LDC (google10k).", ["data/MANIFEST.md"])
     add("R8", "Benchmark trung vị/IQR", "Đo hiệu năng có cấu hình máy.", "Trung vị + IQR, 15 lần lặp.", ["reports/bench_counting.md", "reports/bench_modules.md"])
     add("R9", "CI gồm Lean", "CI chạy kiểu tĩnh, test, Lean không sorry.",
-        "Đã viết .github/workflows/ci.yml (Python, TypeScript, Lean); CHƯA chạy trên GitHub, mới chạy từng lệnh cục bộ.", [".github/workflows/ci.yml"], "partial")
-    add("R7", "Bản phát hành", "Gói chạy được kèm hướng dẫn.", "Gói zip + README; việc đẩy lên GitHub và gắn thẻ phát hành do nhóm thực hiện.", ["README.md"], "partial")
+        "GitHub Actions chạy thành công cả ba công việc Python, TypeScript và Lean (lần chạy số 5, commit 2e3ec6d).", [".github/workflows/ci.yml"])
+    add("R7", "Bản phát hành", "Gói chạy được kèm hướng dẫn.", "Mã nguồn đã đẩy lên GitHub, có README và bản triển khai web; chưa gắn thẻ phiên bản v1.0.", ["README.md"], "partial")
 
     notes = [
         "Điểm và số đoán là ước lượng theo mô hình, không phải cam kết an toàn; entropy lý thuyết chỉ đúng khi chọn ngẫu nhiên đều.",
         "Tiện ích gửi mật khẩu từ content script đến service worker CỦA CHÍNH NÓ bằng tin nhắn nội bộ trình duyệt (không qua mạng).",
         "Tiện ích chạy trên mọi trang http/https nên trình duyệt sẽ cảnh báo quyền đọc trang; nó không lưu và không gửi gì ra ngoài.",
         "Bộ chấm chỉ chấm 256 ký tự đầu. Mô hình Markov chỉ biết ASCII in được: ký tự có dấu tính chi phí cố định.",
-        "Số đo thời gian lấy trên máy dựng 2 lõi; máy khác sẽ khác.",
+        "Số đo thời gian lấy trên máy dựng 2 lõi (riêng N3b đo trên Windows 11); máy khác sẽ khác.",
     ]
     doc = {"generated": date.today().isoformat(), "items": items, "notes": notes}
     (ROOT / "passaudit" / "web" / "data" / "acceptance.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

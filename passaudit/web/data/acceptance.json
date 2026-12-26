@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-26",
  "items": [
   {
    "id": "F1",
@@ -198,8 +198,8 @@
    "group": "N",
    "title": "Phản hồi < 50 ms, không gửi dữ liệu",
    "requirement": "< 50 ms mỗi lần gõ; kiểm chứng bằng theo dõi mạng của trình duyệt.",
-   "status": "partial",
-   "result": "Xử lý p99 3,07 ms (đến khung hình vẽ p99 33,0 ms); popup tiện ích p99 31,7 ms; yêu cầu mạng khi gõ: 0; yêu cầu chứa mật khẩu: 0. Đo trên máy dựng (Chromium headless). NGOẠI LỆ: lần gõ đầu sau khi trình duyệt tắt service worker vì nhàn rỗi phải nạp lại dữ liệu, đo được tới 144 ms (> 50 ms). Huy hiệu trên trang dùng cùng đường tin nhắn nhưng chưa đo riêng độ trễ.",
+   "status": "done",
+   "result": "Trang web: xử lý p99 2,00 ms, đến khung hình vẽ lớn nhất 38,9 ms. Tiện ích: popup lớn nhất 32,2 ms; khởi động nguội (3 lần) lớn nhất 32,6 ms; lần gõ đầu sau khi chọn ô mật khẩu 1,6 ms. Yêu cầu mạng khi gõ: 0; yêu cầu chứa mật khẩu: 0. Đo trên Windows 11 bằng Chromium của Playwright; độ trễ huy hiệu trên trang chưa đo riêng.",
    "evidence": [
     "reports/n3_browser.md",
     "scripts/n3_browser.py"
@@ -221,12 +221,13 @@
    "group": "R",
    "title": "Độ phủ và kiểm thử đột biến",
    "requirement": "Độ phủ nhánh ≥ 85 %; kiểm thử đột biến lõi.",
-   "status": "partial",
-   "result": "Độ phủ nhánh+dòng 97 % toàn gói. Đột biến: counting 257/262, Bloom 291/317, PIN/mẫu 355/376. Audit, Markov, automata chưa chạy đột biến.",
+   "status": "done",
+   "result": "Độ phủ nhánh+dòng 97 % toàn gói. Đột biến bị phát hiện: counting 257/262, Bloom 291/317, PIN/mẫu 355/376, Aho–Corasick 198/223, Hopcroft 255/316, Markov model 428/497, Monte Carlo 77/102, stats 96/124, audit 1071/1550 (69 %, còn yếu nhất).",
    "evidence": [
     "reports/mutation_counting.md",
     "reports/mutation_bloom.md",
-    "reports/mutation_pins.md"
+    "reports/mutation_pins.md",
+    "reports/mutation_rest.md"
    ]
   },
   {
@@ -257,8 +258,8 @@
    "group": "R",
    "title": "CI gồm Lean",
    "requirement": "CI chạy kiểu tĩnh, test, Lean không sorry.",
-   "status": "partial",
-   "result": "Đã viết .github/workflows/ci.yml (Python, TypeScript, Lean); CHƯA chạy trên GitHub, mới chạy từng lệnh cục bộ.",
+   "status": "done",
+   "result": "GitHub Actions chạy thành công cả ba công việc Python, TypeScript và Lean (lần chạy số 5, commit 2e3ec6d).",
    "evidence": [
     ".github/workflows/ci.yml"
    ]
@@ -269,7 +270,7 @@
    "title": "Bản phát hành",
    "requirement": "Gói chạy được kèm hướng dẫn.",
    "status": "partial",
-   "result": "Gói zip + README; việc đẩy lên GitHub và gắn thẻ phát hành do nhóm thực hiện.",
+   "result": "Mã nguồn đã đẩy lên GitHub, có README và bản triển khai web; chưa gắn thẻ phiên bản v1.0.",
    "evidence": [
     "README.md"
    ]
@@ -280,6 +281,6 @@
   "Tiện ích gửi mật khẩu từ content script đến service worker CỦA CHÍNH NÓ bằng tin nhắn nội bộ trình duyệt (không qua mạng).",
   "Tiện ích chạy trên mọi trang http/https nên trình duyệt sẽ cảnh báo quyền đọc trang; nó không lưu và không gửi gì ra ngoài.",
   "Bộ chấm chỉ chấm 256 ký tự đầu. Mô hình Markov chỉ biết ASCII in được: ký tự có dấu tính chi phí cố định.",
-  "Số đo thời gian lấy trên máy dựng 2 lõi; máy khác sẽ khác."
+  "Số đo thời gian lấy trên máy dựng 2 lõi (riêng N3b đo trên Windows 11); máy khác sẽ khác."
  ]
 }
