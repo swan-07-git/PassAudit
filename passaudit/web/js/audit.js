@@ -1,11 +1,13 @@
 import {
   analyze,
+  generatePassphrase,
   loadAudit,
   loadBloom,
   loadMarkov,
+  loadWordlist,
   scoreOf,
   webEnv
-} from "./chunk-EC5GZ4AC.js";
+} from "./chunk-6N434LJQ.js";
 import {
   append,
   clear,
@@ -148,6 +150,24 @@ function chipCells(v) {
   return out;
 }
 
+// src/vn.ts
+var NAMES = "nguyen tran pham hoang huynh phan dang bui ngo duong dinh trinh truong thien anh linh trang huong thao phuong ngoc hang thuy hanh yen nhung quynh huyen dung tuan minh duc hung thanh trung quang long nam khanh hieu dat son tung khoa phong quan hai nga mai lan hoa".split(" ");
+var fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/@/g, "a").replace(/\$/g, "s");
+function vnCheck(password) {
+  const s = fold(password);
+  if (/^(\+?84|0)[35789]\d{8}$/.test(s.replace(/[\s.-]/g, ""))) return { kinds: ["s\u1ED1 \u0111i\u1EC7n tho\u1EA1i Vi\u1EC7t Nam"], cap: 1 };
+  const kinds = [];
+  let rest = s;
+  for (const n of [...NAMES].sort((a, b) => b.length - a.length)) if (rest.includes(n)) rest = rest.split(n).join(" ");
+  const hasName = rest !== s;
+  const date = /(19[5-9]\d|20[0-2]\d)|(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(\d\d)?/.test(s);
+  if (/(\+?84|0)[35789]\d{8}/.test(s)) kinds.push("s\u1ED1 \u0111i\u1EC7n tho\u1EA1i");
+  const nameBased = hasName && rest.replace(/[^a-z]/g, "").length <= 2;
+  if (nameBased) kinds.push("h\u1ECD t\xEAn ng\u01B0\u1EDDi Vi\u1EC7t");
+  if (nameBased && date) kinds.push("n\u0103m ho\u1EB7c ng\xE0y sinh");
+  return { kinds, cap: kinds.length ? 1 : 4 };
+}
+
 // src/pages/audit.ts
 mountNav("audit");
 var app = document.getElementById("app");
@@ -181,12 +201,43 @@ app.append(
   ),
   h("section", { class: "card", id: "out" }, result)
 );
+var words = [];
+loadWordlist(webEnv).then((w) => {
+  words = w;
+}).catch(() => {
+});
+var TIPS = {
+  dictionary: "C\xF3 t\u1EEB ho\u1EB7c m\u1EADt kh\u1EA9u ph\u1ED5 bi\u1EBFn.",
+  leet: "Thay a\u2192@, o\u21920 h\u1EA7u nh\u01B0 kh\xF4ng gi\xFAp \xEDch.",
+  keyboard: "C\xF3 d\xE3y ph\xEDm li\u1EC1n nhau.",
+  date: "C\xF3 ng\xE0y th\xE1ng ho\u1EB7c n\u0103m.",
+  repeat: "C\xF3 \u0111o\u1EA1n l\u1EB7p l\u1EA1i.",
+  sequence: "C\xF3 d\xE3y li\xEAn ti\u1EBFp nh\u01B0 123, abc."
+};
+function advice(score, leaked, vn, types) {
+  const tips = [
+    leaked ? "M\u1EADt kh\u1EA9u \u0111\xE3 b\u1ECB l\u1ED9, h\xE3y b\u1ECF h\u1EB3n." : "",
+    vn.length ? `D\u1EF1a tr\xEAn ${vn.join(", ")}: ng\u01B0\u1EDDi quen c\xF3 th\u1EC3 \u0111o\xE1n ra.` : "",
+    ...[...new Set(types)].map((t) => TIPS[t] ?? ""),
+    input.value.length < 15 ? "N\xEAn d\xE0i t\u1EEB 15 k\xFD t\u1EF1 tr\u1EDF l\xEAn." : ""
+  ].filter(Boolean);
+  const out = h("code", null, "");
+  const make = h("button", { type: "button", class: "ghost", onclick: () => {
+    if (words.length) out.textContent = generatePassphrase(words, { words: 5 });
+  } }, "G\u1EE3i \xFD c\u1EE5m m\u1EADt kh\u1EA9u m\u1EDBi");
+  if (!tips.length && score >= 4) return h("p", { class: "hint" }, "Ch\u01B0a ph\xE1t hi\u1EC7n \u0111i\u1EC3m y\u1EBFu r\xF5 r\xE0ng. \u0110\u1EEBng d\xF9ng l\u1EA1i m\u1EADt kh\u1EA9u n\xE0y \u1EDF n\u01A1i kh\xE1c.");
+  return h("div", { class: "alert" }, h("strong", null, "C\xE1ch c\u1EA3i thi\u1EC7n"), h("ul", null, ...tips.map((t) => h("li", null, t))), make, " ", out);
+}
 var baseline = -1;
 var reqCount = () => performance.getEntriesByType("resource").length;
 function refresh() {
   if (!engine) return;
   if (baseline < 0 && input.value) baseline = reqCount();
-  renderVerdict(result, engine.run(input.value), input.value.length > 0, bloomState);
+  const v = engine.run(input.value);
+  const vn = vnCheck(input.value);
+  v.score = Math.min(v.score, vn.cap);
+  renderVerdict(result, v, input.value.length > 0, bloomState);
+  if (input.value) result.prepend(advice(v.score, v.leaked === true, vn.kinds, v.result.sequence.map((p) => p.type)));
   if (baseline >= 0) netBadge.textContent = `Y\xEAu c\u1EA7u m\u1EA1ng t\u1EEB l\xFAc b\u1EAFt \u0111\u1EA7u g\xF5: ${Math.max(0, reqCount() - baseline - (bloomState === "loading" ? 1 : 0))}`;
 }
 input.addEventListener("input", refresh);

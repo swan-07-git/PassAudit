@@ -1,10 +1,13 @@
 import {
+  CLASSES,
   crackTimeText,
+  generatePassphrase,
+  generatePassword,
   loadAudit,
   loadWordlist,
-  stripMarks,
+  passphraseEntropyBits,
   webEnv
-} from "./chunk-EC5GZ4AC.js";
+} from "./chunk-6N434LJQ.js";
 import {
   clear,
   fmtBig,
@@ -12,62 +15,6 @@ import {
   h,
   mountNav
 } from "./chunk-RPQBG3XR.js";
-
-// src/passphrase.ts
-function secureRandBelow(n) {
-  if (!Number.isInteger(n) || n < 1 || n > 2 ** 32) throw new RangeError("n ph\u1EA3i trong 1..2^32");
-  const limit = Math.floor(2 ** 32 / n) * n;
-  const buf = new Uint32Array(1);
-  for (; ; ) {
-    crypto.getRandomValues(buf);
-    if (buf[0] < limit) return buf[0] % n;
-  }
-}
-var upperFirst = (w) => {
-  const cps = Array.from(w);
-  return (cps[0] ?? "").toUpperCase() + cps.slice(1).join("");
-};
-function assemblePassphrase(wl, indices, o = {}, digit = 0, pos = 0) {
-  let out = indices.map((i) => wl[i]);
-  if (o.stripDiacritics) out = out.map(stripMarks);
-  if (o.capitalize) out = out.map(upperFirst);
-  if (o.addDigit) out.splice(pos, 0, String(digit));
-  return out.join(o.sep ?? "-");
-}
-function generatePassphrase(wl, o = {}, rand = secureRandBelow) {
-  const n = o.words ?? 5;
-  if (!Number.isInteger(n) || n < 1 || n > 32) throw new RangeError("s\u1ED1 t\u1EEB ph\u1EA3i trong 1..32");
-  const idx = Array.from({ length: n }, () => rand(wl.length));
-  const pos = o.addDigit ? rand(n + 1) : 0;
-  const digit = o.addDigit ? rand(10) : 0;
-  return assemblePassphrase(wl, idx, o, digit, pos);
-}
-function passphraseEntropyBits(wl, o = {}) {
-  const n = o.words ?? 5;
-  let per = Math.log2(wl.length);
-  if (o.stripDiacritics) {
-    const c = /* @__PURE__ */ new Map();
-    for (const w of wl) c.set(stripMarks(w), (c.get(stripMarks(w)) ?? 0) + 1);
-    per = 0;
-    for (const v of c.values()) per -= v / wl.length * Math.log2(v / wl.length);
-  }
-  return n * per + (o.addDigit ? Math.log2(10) + Math.log2(n + 1) : 0);
-}
-var CLASSES = {
-  lower: "abcdefghijklmnopqrstuvwxyz",
-  upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  digit: "0123456789",
-  symbol: "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
-};
-function generatePassword(length, classes, required = classes, rand = secureRandBelow) {
-  const sigma = [...new Set(classes.flatMap((c) => [...CLASSES[c]]))];
-  if (!sigma.length || required.length > length) throw new RangeError("tham s\u1ED1 kh\xF4ng h\u1EE3p l\u1EC7");
-  for (let tries = 1; tries <= 1e5; tries++) {
-    const chars = Array.from({ length }, () => sigma[rand(sigma.length)]);
-    if (required.every((c) => chars.some((ch) => CLASSES[c].includes(ch)))) return { password: chars.join(""), tries };
-  }
-  throw new Error("kh\xF4ng t\xECm \u0111\u01B0\u1EE3c m\u1EABu tho\u1EA3 ch\xEDnh s\xE1ch (x\xE1c su\u1EA5t ch\u1EA5p nh\u1EADn qu\xE1 nh\u1ECF)");
-}
 
 // src/ui/ie.ts
 function countRequired(sigma, requiredSizes, length) {

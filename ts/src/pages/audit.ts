@@ -1,7 +1,9 @@
 import { mountNav } from "../ui/nav.js";
 import { h } from "../ui/dom.js";
-import { loadAudit, loadBloom, loadMarkov, webEnv } from "../ui/data.js";
+import { loadAudit, loadBloom, loadMarkov, loadWordlist, webEnv } from "../ui/data.js";
 import { AnalysisEngine, renderVerdict } from "../ui/analysis.js";
+import { vnCheck } from "../vn.js";
+import { generatePassphrase } from "../passphrase.js";
 
 mountNav("audit");
 const app = document.getElementById("app")!;
@@ -30,12 +32,35 @@ app.append(
   h("section", { class: "card", id: "out" }, result),
 );
 
+let words: string[] = [];
+loadWordlist(webEnv).then((w) => { words = w; }).catch(() => {});
+const TIPS: Record<string, string> = {
+  dictionary: "Có từ hoặc mật khẩu phổ biến.", leet: "Thay a→@, o→0 hầu như không giúp ích.", keyboard: "Có dãy phím liền nhau.",
+  date: "Có ngày tháng hoặc năm.", repeat: "Có đoạn lặp lại.", sequence: "Có dãy liên tiếp như 123, abc.",
+};
+function advice(score: number, leaked: boolean, vn: string[], types: string[]): HTMLElement {
+  const tips = [
+    leaked ? "Mật khẩu đã bị lộ, hãy bỏ hẳn." : "",
+    vn.length ? `Dựa trên ${vn.join(", ")}: người quen có thể đoán ra.` : "",
+    ...[...new Set(types)].map((t) => TIPS[t] ?? ""),
+    input.value.length < 15 ? "Nên dài từ 15 ký tự trở lên." : "",
+  ].filter(Boolean);
+  const out = h("code", null, "");
+  const make = h("button", { type: "button", class: "ghost", onclick: () => { if (words.length) out.textContent = generatePassphrase(words, { words: 5 }); } }, "Gợi ý cụm mật khẩu mới");
+  if (!tips.length && score >= 4) return h("p", { class: "hint" }, "Chưa phát hiện điểm yếu rõ ràng. Đừng dùng lại mật khẩu này ở nơi khác.");
+  return h("div", { class: "alert" }, h("strong", null, "Cách cải thiện"), h("ul", null, ...tips.map((t) => h("li", null, t))), make, " ", out);
+}
+
 let baseline = -1;
 const reqCount = (): number => performance.getEntriesByType("resource").length;
 function refresh(): void {
   if (!engine) return;
   if (baseline < 0 && input.value) baseline = reqCount();
-  renderVerdict(result, engine.run(input.value), input.value.length > 0, bloomState);
+  const v = engine.run(input.value);
+  const vn = vnCheck(input.value);
+  v.score = Math.min(v.score, vn.cap);
+  renderVerdict(result, v, input.value.length > 0, bloomState);
+  if (input.value) result.prepend(advice(v.score, v.leaked === true, vn.kinds, v.result.sequence.map((p) => p.type)));
   if (baseline >= 0) netBadge.textContent = `Yêu cầu mạng từ lúc bắt đầu gõ: ${Math.max(0, reqCount() - baseline - (bloomState === "loading" ? 1 : 0))}`;
 }
 input.addEventListener("input", refresh);
