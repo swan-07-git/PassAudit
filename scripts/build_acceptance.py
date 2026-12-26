@@ -90,7 +90,7 @@ def main() -> None:
     add("R8", "Benchmark trung vị/IQR", "Đo hiệu năng có cấu hình máy.", "Trung vị + IQR, 15 lần lặp.", ["reports/bench_counting.md", "reports/bench_modules.md"])
     add("R9", "CI gồm Lean", "CI chạy kiểu tĩnh, test, Lean không sorry.",
         "GitHub Actions chạy thành công cả ba công việc Python, TypeScript và Lean (lần chạy số 5, commit 2e3ec6d).", [".github/workflows/ci.yml"])
-    add("R7", "Bản phát hành", "Gói chạy được kèm hướng dẫn.", "Mã nguồn đã đẩy lên GitHub, có README và bản triển khai web; chưa gắn thẻ phiên bản v1.0.", ["README.md"], "partial")
+    add("R7", "Bản phát hành", "Gói chạy được kèm hướng dẫn.", "Phát hành thẻ v1.0 trên GitHub (kèm bản nén mã nguồn), có README và bản triển khai web.", ["README.md"])
 
     notes = [
         "Điểm và số đoán là ước lượng theo mô hình, không phải cam kết an toàn; entropy lý thuyết chỉ đúng khi chọn ngẫu nhiên đều.",

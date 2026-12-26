@@ -269,8 +269,8 @@
    "group": "R",
    "title": "Bản phát hành",
    "requirement": "Gói chạy được kèm hướng dẫn.",
-   "status": "partial",
-   "result": "Mã nguồn đã đẩy lên GitHub, có README và bản triển khai web; chưa gắn thẻ phiên bản v1.0.",
+   "status": "done",
+   "result": "Phát hành thẻ v1.0 trên GitHub (kèm bản nén mã nguồn), có README và bản triển khai web.",
    "evidence": [
     "README.md"
    ]
