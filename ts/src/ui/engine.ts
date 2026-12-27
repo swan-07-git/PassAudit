@@ -1,6 +1,5 @@
 /** Lõi chấm điểm không phụ thuộc DOM (dùng trong trang web, popup và service worker). */
 import { analyze, scoreOf, type AuditData, type AuditResult } from "../audit.js";
-import type { Bloom } from "../bloom.js";
 import type { MarkovEstimator } from "../markov.js";
 
 export const MAX_LEN = 256;
@@ -16,12 +15,19 @@ export interface Verdict {
 }
 
 export class AnalysisEngine {
-  bloom: Bloom | null = null;
-  constructor(public data: AuditData, readonly markov: MarkovEstimator | null) {}
+  /** Bộ lọc mật khẩu đã lộ: Bloom đầy đủ (trang web) hoặc RangeBloom (tiện ích). */
+  bloom: { has(password: string): boolean } | null = null;
+  constructor(readonly data: AuditData, readonly markov: MarkovEstimator | null) {}
+
+  /** Phần mật khẩu thực sự được chấm (cắt ở MAX_LEN ký tự). */
+  static clip(password: string): string {
+    const chars = Array.from(password);
+    return chars.length > MAX_LEN ? chars.slice(0, MAX_LEN).join("") : password;
+  }
 
   run(password: string): Verdict {
-    const truncated = Array.from(password).length > MAX_LEN;
-    const pw = truncated ? Array.from(password).slice(0, MAX_LEN).join("") : password;
+    const pw = AnalysisEngine.clip(password);
+    const truncated = pw !== password;
     const result = analyze(pw, this.data);
     const markovLog10 = this.markov && pw ? this.markov.guessesLog10(pw) : null;
     // entropy lý thuyết nếu mật khẩu được chọn đều trên các lớp ký tự đã dùng: ℓ·log2|Σ| bit

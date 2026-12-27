@@ -313,7 +313,10 @@ function toggleB() {
 
 async function init() {
   $("rate-chips").replaceChildren(...RATE_CHIPS.map(([t, v]) => h("button", { class: "chip ghost", type: "button", onclick: () => { $("rate").value = v; } }, t)));
-  try { state.presets = await (await fetch(API + "/presets")).json(); } catch (_) { state.presets = {}; }
+  const go = $("btn-compute"); const label = go.textContent;
+  go.disabled = true; go.textContent = "Đang nạp bộ đếm…";
+  try { state.presets = await (await fetch(API + "/presets")).json(); } catch (_) { state.presets = {}; showAlert("Không nạp được bộ đếm. Hãy tải lại trang."); }
+  go.disabled = false; go.textContent = label;
   renderEditor("A");
   $("btn-compute").addEventListener("click", compute);
   $("btn-toggle-b").addEventListener("click", toggleB);

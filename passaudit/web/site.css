@@ -152,3 +152,7 @@ a.tile .ic { font-size: 1.6rem; } a.tile h2 { margin: 6px 0 4px; } a.tile p { ma
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 .warnline { color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 8px 10px; }
 .acc th, .acc th:first-child { text-align: left; }
+.ex { margin: 6px 0 10px; } button.chip { padding: 3px 10px; font-family: var(--mono); font-size: .85rem; }
+.card .inline + .inline { margin-top: 10px; }
+/* bản in: không để lộ mật khẩu hay đoạn mật khẩu */
+@media print { .site-nav, .pw-row, button, .ex, .hero-s .lede, .gen-out, .strip, .tbl.seg, .legend { display: none !important; } .card { box-shadow: none; break-inside: avoid; } }

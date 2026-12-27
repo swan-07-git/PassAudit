@@ -22,7 +22,12 @@ export interface Match {
   index: number;
 }
 
-export class AhoCorasick {
+/** Phần giao diện mà bộ chấm cần (bản dựng tại chỗ và bản dựng sẵn đều đáp ứng). */
+export interface Matcher {
+  findAll(text: readonly string[]): Match[];
+}
+
+export class AhoCorasick implements Matcher {
   private readonly goto: Map<string, number>[] = [new Map()];
   private readonly fail: number[] = [0];
   private readonly ending: number[][] = [[]];

@@ -104,11 +104,31 @@
     return { pos, adj, avgDeg: sum / adj.size, keys: adj.size };
   }
   var KB = buildKeyboard();
+  function crackTimeText(log10Guesses, rate) {
+    const logSec = log10Guesses - Math.log10(rate);
+    if (logSec < 0) return "d\u01B0\u1EDBi 1 gi\xE2y";
+    const units = [[60, "gi\xE2y"], [3600, "ph\xFAt"], [86400, "gi\u1EDD"], [31 * 86400, "ng\xE0y"], [365 * 86400, "th\xE1ng"]];
+    let prev = 1;
+    for (const [limit, name] of units) {
+      if (logSec < Math.log10(limit)) return `${Math.trunc(10 ** logSec / prev)} ${name}`;
+      prev = limit;
+    }
+    const logYears = logSec - Math.log10(365 * 86400);
+    if (logYears < 2) return `${Math.trunc(10 ** logYears)} n\u0103m`;
+    if (logYears < 6) return "h\u01A1n 100 n\u0103m";
+    return "h\xE0ng tri\u1EC7u n\u0103m tr\u1EDF l\xEAn";
+  }
 
   // src/ui/engine.ts
   var MAX_LEN = 256;
 
   // src/ui/analysis.ts
+  var SCENARIOS = [
+    ["\u0110\u0103ng nh\u1EADp web c\xF3 gi\u1EDBi h\u1EA1n (10 l\u1EA7n/gi\xE2y)", 10],
+    ["\u0110\u0103ng nh\u1EADp web kh\xF4ng gi\u1EDBi h\u1EA1n (10\u2074/gi\xE2y)", 1e4],
+    ["L\u1ED9 c\u01A1 s\u1EDF d\u1EEF li\u1EC7u, b\u0103m ch\u1EADm bcrypt/Argon2 (10\u2075/gi\xE2y)", 1e5],
+    ["L\u1ED9 c\u01A1 s\u1EDF d\u1EEF li\u1EC7u, b\u0103m nhanh MD5/SHA (10\xB9\u2070/gi\xE2y)", 1e10]
+  ];
   var TYPES = ["dictionary", "leet", "keyboard", "date", "repeat", "sequence", "bruteforce"];
   function bar(label, log10, max, note) {
     const pct = log10 === null ? 0 : Math.max(1, Math.min(100, log10 / max * 100));
@@ -153,13 +173,11 @@
         { class: "kv" },
         h("dt", null, "S\u1ED1 l\u1EA7n \u0111o\xE1n \u01B0\u1EDBc l\u01B0\u1EE3ng"),
         h("dd", null, `${fmtGuesses(v.finalLog10)} (${fmtBits(v.finalLog10)})`),
-        h("dt", null, "T\u1EA5n c\xF4ng tr\u1EF1c tuy\u1EBFn (10\u2074 l\u1EA7n/gi\xE2y)"),
-        h("dd", null, r.crackTime.online_1e4),
-        h("dt", null, "T\u1EA5n c\xF4ng ngo\u1EA1i tuy\u1EBFn (10\xB9\u2070 l\u1EA7n/gi\xE2y)"),
-        h("dd", null, r.crackTime.offline_1e10),
         h("dt", null, "Ki\u1EC3m tra r\xF2 r\u1EC9 (Bloom)"),
         h("dd", null, bloomState === "on" ? v.leaked ? "C\xF3 trong danh s\xE1ch" : "Kh\xF4ng th\u1EA5y trong 10 tri\u1EC7u m\u1EADt kh\u1EA9u" : bloomState === "loading" ? "\u0110ang t\u1EA3i\u2026" : "Ch\u01B0a b\u1EADt")
       ),
+      h("h3", null, "B\u1ECB d\xF2 trong bao l\xE2u?"),
+      h("table", { class: "tbl" }, h("tbody", null, ...SCENARIOS.map(([name, rate]) => h("tr", null, h("td", null, name), h("td", null, v.leaked ? "g\u1EA7n nh\u01B0 ngay l\u1EADp t\u1EE9c (\u0111\xE3 l\u1ED9)" : crackTimeText(v.finalLog10, rate)))))),
       // dải mẫu
       h("h3", null, "C\u1EA5u tr\xFAc ph\xE1t hi\u1EC7n \u0111\u01B0\u1EE3c"),
       h("div", { class: "strip", "aria-label": "C\xE1c m\u1EABu ph\xE1t hi\u1EC7n tr\xEAn t\u1EEBng k\xFD t\u1EF1" }, ...chipCells(v)),
@@ -216,11 +234,7 @@
       out.replaceChildren(h("div", { class: "alert" }, reply && !reply.ok ? reply.error : "\u0110ang n\u1EA1p d\u1EEF li\u1EC7u\u2026 th\u1EED l\u1EA1i sau gi\xE2y l\xE1t."));
       return;
     }
-    renderVerdict(out, reply.verdict, pw.length > 0, reply.pending ? "loading" : "on");
-    if (reply.pending && pw) {
-      const next = await chrome.runtime.sendMessage({ type: "analyze", password: pw, wait: true });
-      if (my === seq && next?.ok) renderVerdict(out, next.verdict, true, "on");
-    }
+    renderVerdict(out, reply.verdict, pw.length > 0, "on");
   }
   input.addEventListener("input", () => {
     void run();

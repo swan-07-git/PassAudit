@@ -15,64 +15,6 @@
     for (const _ of s) n++;
     return n;
   }
-  var AhoCorasick = class {
-    constructor(patterns, casefold = false) {
-      this.patterns = patterns;
-      this.casefold = casefold;
-      patterns.forEach((p, idx) => {
-        if (p === "") return;
-        let node = 0;
-        for (const ch of casefold ? foldText(p) : p) {
-          let nxt = this.goto[node].get(ch);
-          if (nxt === void 0) {
-            nxt = this.goto.length;
-            this.goto.push(/* @__PURE__ */ new Map());
-            this.fail.push(0);
-            this.ending.push([]);
-            this.dictLink.push(0);
-            this.goto[node].set(ch, nxt);
-          }
-          node = nxt;
-        }
-        this.ending[node].push(idx);
-      });
-      const queue = [];
-      for (const child of this.goto[0].values()) queue.push(child);
-      for (let qi = 0; qi < queue.length; qi++) {
-        const u = queue[qi];
-        for (const [ch, v] of this.goto[u]) {
-          let f2 = this.fail[u];
-          while (f2 !== 0 && !this.goto[f2].has(ch)) f2 = this.fail[f2];
-          const t = this.goto[f2].get(ch);
-          this.fail[v] = t !== void 0 && t !== v ? t : 0;
-          queue.push(v);
-        }
-        const f = this.fail[u];
-        this.dictLink[u] = this.ending[f].length ? f : this.dictLink[f];
-      }
-    }
-    goto = [/* @__PURE__ */ new Map()];
-    fail = [0];
-    ending = [[]];
-    dictLink = [0];
-    /** Mọi lần xuất hiện (kể cả chồng lấn/lồng nhau) của mọi mẫu trong dãy code point `text`. */
-    findAll(text) {
-      const out = [];
-      let s = 0;
-      for (let pos = 0; pos < text.length; pos++) {
-        const ch = this.casefold ? foldChar(text[pos]) : text[pos];
-        while (s !== 0 && !this.goto[s].has(ch)) s = this.fail[s];
-        s = this.goto[s].get(ch) ?? 0;
-        for (let u = this.ending[s].length ? s : this.dictLink[s]; u !== 0; u = this.dictLink[u]) {
-          for (const idx of this.ending[u]) {
-            const p = this.patterns[idx];
-            out.push({ start: pos + 1 - cpLen(p), endExclusive: pos + 1, pattern: p, index: idx });
-          }
-        }
-      }
-      return out;
-    }
-  };
 
   // src/audit.ts
   var REF_YEAR = 2026;
@@ -145,10 +87,6 @@
     while (LOGFACT.length <= n) LOGFACT.push(LOGFACT[LOGFACT.length - 1] + Math.log10(LOGFACT.length));
     return LOGFACT[n];
   }
-  function stripMarks(s) {
-    const d = s.normalize("NFD").replace(/đ/g, "d").replace(/Đ/g, "D");
-    return d.replace(/\p{Mn}/gu, "").normalize("NFC");
-  }
   var isDigit = (c) => c >= "0" && c <= "9" && c.length === 1;
   var isAsciiAlnum = (c) => c.length === 1 && (c >= "0" && c <= "9" || c >= "a" && c <= "z" || c >= "A" && c <= "Z");
   var isLetter = (c) => /^\p{L}$/u.test(c);
@@ -171,53 +109,6 @@
     if (chars.some((ch) => ch.charCodeAt(0) < 128 && !isAsciiAlnum(ch))) c += 33;
     if (chars.some((ch) => ch.codePointAt(0) >= 128)) c += 100;
     return Math.max(c, 1);
-  }
-  var SubstringScan = class {
-    words = /* @__PURE__ */ new Set();
-    longest = 0;
-    constructor(patterns) {
-      for (const p of patterns) {
-        const n = cpLen(p);
-        if (n < MIN_TOKEN) continue;
-        this.words.add(p);
-        if (n > this.longest) this.longest = n;
-      }
-    }
-    findAll(text) {
-      const out = [];
-      const low = text.map((c) => foldText(c));
-      for (let end = 1; end <= text.length; end++) {
-        for (let start = Math.max(0, end - this.longest); start <= end - MIN_TOKEN; start++) {
-          const w = low.slice(start, end).join("");
-          if (this.words.has(w)) out.push({ start, endExclusive: end, pattern: w, index: 0 });
-        }
-      }
-      return out;
-    }
-  };
-  function buildAuditData(passwords, english, vietnamese, fast = false) {
-    const matcher = (keys) => fast ? new SubstringScan(keys) : new AhoCorasick(keys.filter((w) => cpLen(w) >= MIN_TOKEN), true);
-    const dicts = [];
-    for (const [name, words] of [["passwords", passwords], ["english", english]]) {
-      const rank = /* @__PURE__ */ new Map();
-      words.forEach((w, i) => {
-        if (!rank.has(w)) rank.set(w, i + 1);
-      });
-      dicts.push({ name, ac: matcher([...rank.keys()]), rank });
-    }
-    const vr = /* @__PURE__ */ new Map();
-    vietnamese.forEach((w, i) => {
-      if (!vr.has(w)) vr.set(w, i + 1);
-    });
-    vietnamese.forEach((w, i) => {
-      const s = stripMarks(w);
-      if (s !== w && (!vr.has(s) || vr.get(s) > i + 1)) vr.set(s, i + 1);
-    });
-    dicts.push({ name: "vietnamese", ac: matcher([...vr.keys()]), rank: vr });
-    return { dictionaries: dicts };
-  }
-  function parseWordList(text) {
-    return text.split("\n").filter((w) => w !== "");
   }
   function dictionaryMatches(chars, data) {
     const out = [];
@@ -567,15 +458,21 @@
 
   // src/ui/engine.ts
   var MAX_LEN = 256;
-  var AnalysisEngine = class {
+  var AnalysisEngine = class _AnalysisEngine {
     constructor(data, markov) {
       this.data = data;
       this.markov = markov;
     }
+    /** Bộ lọc mật khẩu đã lộ: Bloom đầy đủ (trang web) hoặc RangeBloom (tiện ích). */
     bloom = null;
+    /** Phần mật khẩu thực sự được chấm (cắt ở MAX_LEN ký tự). */
+    static clip(password) {
+      const chars = Array.from(password);
+      return chars.length > MAX_LEN ? chars.slice(0, MAX_LEN).join("") : password;
+    }
     run(password) {
-      const truncated = Array.from(password).length > MAX_LEN;
-      const pw = truncated ? Array.from(password).slice(0, MAX_LEN).join("") : password;
+      const pw = _AnalysisEngine.clip(password);
+      const truncated = pw !== password;
       const result = analyze(pw, this.data);
       const markovLog10 = this.markov && pw ? this.markov.guessesLog10(pw) : null;
       const theoryLog10 = pw ? result.length * Math.log10(result.cardinality) : 0;
@@ -630,6 +527,25 @@
   var enc = new TextEncoder();
   var BloomFormatError = class extends Error {
   };
+  function parseBloomHeader(u8) {
+    if (u8.length < HEADER_SIZE) throw new BloomFormatError("t\u1EC7p qu\xE1 ng\u1EAFn");
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== "PABF") throw new BloomFormatError("sai magic");
+    if (dv.getUint8(4) !== 1) throw new BloomFormatError("phi\xEAn b\u1EA3n kh\xF4ng h\u1ED7 tr\u1EE3");
+    const k = dv.getUint8(5);
+    const m = Number(dv.getBigUint64(8, true));
+    const n = Number(dv.getBigUint64(16, true));
+    if (dv.getUint32(24, true) !== 1) throw new BloomFormatError("hash_id kh\xF4ng h\u1ED7 tr\u1EE3");
+    if (k < 1 || k > 32 || m < 1 || m >= 2 ** 32) throw new BloomFormatError("tham s\u1ED1 m/k kh\xF4ng h\u1EE3p l\u1EC7");
+    return { m, k, n };
+  }
+  function bloomPositions(key, k, m) {
+    const h1 = murmur3_32(key, SEED1);
+    const h2 = murmur3_32(key, SEED2);
+    const out = [];
+    for (let i = 0; i < k; i++) out.push((h1 + i * h2) % m);
+    return out;
+  }
   var Bloom = class _Bloom {
     constructor(m, k, n, bits) {
       this.m = m;
@@ -639,26 +555,13 @@
     }
     static fromBuffer(buf) {
       const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-      if (u8.length < HEADER_SIZE) throw new BloomFormatError("t\u1EC7p qu\xE1 ng\u1EAFn");
-      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-      if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== "PABF") throw new BloomFormatError("sai magic");
-      if (dv.getUint8(4) !== 1) throw new BloomFormatError("phi\xEAn b\u1EA3n kh\xF4ng h\u1ED7 tr\u1EE3");
-      const k = dv.getUint8(5);
-      const m = Number(dv.getBigUint64(8, true));
-      const n = Number(dv.getBigUint64(16, true));
-      if (dv.getUint32(24, true) !== 1) throw new BloomFormatError("hash_id kh\xF4ng h\u1ED7 tr\u1EE3");
-      if (k < 1 || k > 32 || m < 1 || m >= 2 ** 32) throw new BloomFormatError("tham s\u1ED1 m/k kh\xF4ng h\u1EE3p l\u1EC7");
+      const { m, k, n } = parseBloomHeader(u8);
       const size = Math.ceil(m / 8);
       if (u8.length !== HEADER_SIZE + size) throw new BloomFormatError("\u0111\u1ED9 d\xE0i m\u1EA3ng bit kh\xF4ng kh\u1EDBp");
       return new _Bloom(m, k, n, u8.subarray(HEADER_SIZE));
     }
-    /** Vị trí bit thứ i = (h1 + i·h2) mod m; mọi số trung gian < 2^53 nên dùng Number chính xác. */
     positions(key) {
-      const h1 = murmur3_32(key, SEED1);
-      const h2 = murmur3_32(key, SEED2);
-      const out = [];
-      for (let i = 0; i < this.k; i++) out.push((h1 + i * h2) % this.m);
-      return out;
+      return bloomPositions(key, this.k, this.m);
     }
     hasBytes(key) {
       const h1 = murmur3_32(key, SEED1);
@@ -762,15 +665,6 @@
   };
 
   // src/ui/data.ts
-  async function getText(env2, name) {
-    const r = await fetch(env2.url(name));
-    if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
-    return r.text();
-  }
-  async function loadAudit(env2, fast = false) {
-    const [a, b, c] = await Promise.all(["common_passwords.txt", "english_words.txt", "vi_syllables.txt"].map((n) => getText(env2, n)));
-    return buildAuditData(parseWordList(a), parseWordList(b), parseWordList(c), fast);
-  }
   async function loadMarkov(env2) {
     const [table, bin] = await Promise.all([
       fetch(env2.url("markov_rank_table.json")).then((r) => r.json()),
@@ -778,61 +672,150 @@
     ]);
     return MarkovEstimator.fromBuffers(bin, table);
   }
-  async function loadBloom(env2, onProgress) {
-    const r = await fetch(env2.url("bloom.bin"));
-    if (!r.ok || !r.body) throw new Error(`bloom.bin: HTTP ${r.status}`);
-    const total = Number(r.headers.get("content-length") ?? 0);
-    const reader = r.body.getReader();
-    const chunks = [];
-    let got = 0;
-    for (; ; ) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      got += value.length;
-      if (total && onProgress) onProgress(got / total);
+
+  // src/compiled.ts
+  var CompiledAhoCorasick = class {
+    constructor(patterns, edgeStart, edgeChar, edgeTarget, fail, dictLink, endStart, endIndex) {
+      this.patterns = patterns;
+      this.edgeStart = edgeStart;
+      this.edgeChar = edgeChar;
+      this.edgeTarget = edgeTarget;
+      this.fail = fail;
+      this.dictLink = dictLink;
+      this.endStart = endStart;
+      this.endIndex = endIndex;
     }
-    const all = new Uint8Array(got);
-    let o = 0;
-    for (const c of chunks) {
-      all.set(c, o);
-      o += c.length;
+    /** goto(node, cp) bằng tìm kiếm nhị phân trên các cung của nút; -1 nếu không có. */
+    next(node, cp) {
+      let lo = this.edgeStart[node];
+      let hi = this.edgeStart[node + 1] - 1;
+      while (lo <= hi) {
+        const mid = lo + hi >> 1;
+        const c = this.edgeChar[mid];
+        if (c === cp) return this.edgeTarget[mid];
+        if (c < cp) lo = mid + 1;
+        else hi = mid - 1;
+      }
+      return -1;
     }
-    return Bloom.fromBuffer(all);
+    findAll(text) {
+      const out = [];
+      let s = 0;
+      for (let pos = 0; pos < text.length; pos++) {
+        const cp = foldChar(text[pos]).codePointAt(0);
+        let t = this.next(s, cp);
+        while (t < 0 && s !== 0) {
+          s = this.fail[s];
+          t = this.next(s, cp);
+        }
+        s = t < 0 ? 0 : t;
+        for (let u = this.endStart[s + 1] > this.endStart[s] ? s : this.dictLink[s]; u !== 0; u = this.dictLink[u]) {
+          for (let e = this.endStart[u]; e < this.endStart[u + 1]; e++) {
+            const index = this.endIndex[e];
+            const pattern = this.patterns[index];
+            out.push({ start: pos + 1 - cpLen(pattern), endExclusive: pos + 1, pattern, index });
+          }
+        }
+      }
+      return out;
+    }
+  };
+  function decodeAuditData(buf) {
+    const u8 = new Uint8Array(buf);
+    if (String.fromCharCode(...u8.subarray(0, 4)) !== "PADC" || u8[4] !== 1) throw new Error("audit_dict.bin: sai \u0111\u1ECBnh d\u1EA1ng");
+    const headLen = new DataView(buf).getUint32(8, true);
+    const head = JSON.parse(new TextDecoder().decode(u8.subarray(12, 12 + headLen)));
+    let off = 12 + headLen;
+    const take = (n) => {
+      const a = new Int32Array(buf, off, n);
+      off += 4 * n;
+      return a;
+    };
+    const dictionaries = head.dictionaries.map((m) => {
+      const words = m.words.split("\n");
+      const rank = /* @__PURE__ */ new Map();
+      for (let i = 0; i < words.length; i++) rank.set(words[i], m.ranks[i]);
+      const ac = new CompiledAhoCorasick(words, take(m.nodes + 1), take(m.edges), take(m.edges), take(m.nodes), take(m.nodes), take(m.nodes + 1), take(m.ends));
+      return { name: m.name, ac, rank };
+    });
+    if (off !== buf.byteLength) throw new Error("audit_dict.bin: \u0111\u1ED9 d\xE0i kh\xF4ng kh\u1EDBp");
+    return { dictionaries };
   }
+
+  // src/range_bloom.ts
+  var enc2 = new TextEncoder();
+  var RangeBloom = class _RangeBloom {
+    constructor(url, m, k, fetchFn, full) {
+      this.url = url;
+      this.m = m;
+      this.k = k;
+      this.fetchFn = fetchFn;
+      this.full = full;
+    }
+    cache = /* @__PURE__ */ new Map();
+    static async read(fetchFn, url, from, to) {
+      const r = await fetchFn(url, { headers: { Range: `bytes=${from}-${to}` } });
+      if (!r.ok) throw new Error(`bloom.bin: HTTP ${r.status}`);
+      return new Uint8Array(await r.arrayBuffer());
+    }
+    static async open(url, fetchFn = (u, i) => fetch(u, i)) {
+      if (!url.startsWith("chrome-extension://")) throw new Error("RangeBloom ch\u1EC9 d\xF9ng cho t\u1EC7p trong g\xF3i ti\u1EC7n \xEDch");
+      const first = await _RangeBloom.read(fetchFn, url, 0, HEADER_SIZE - 1);
+      if (first.length > HEADER_SIZE) {
+        const full = Bloom.fromBuffer(first);
+        return new _RangeBloom(url, full.m, full.k, fetchFn, full);
+      }
+      const { m, k } = parseBloomHeader(first);
+      return new _RangeBloom(url, m, k, fetchFn, null);
+    }
+    /** Đọc trước các byte cần cho ``password``; gọi và chờ xong rồi mới gọi has(). */
+    async prepare(password) {
+      if (this.full) return;
+      const need = bloomPositions(enc2.encode(password), this.k, this.m).map((p) => Math.floor(p / 8)).filter((b) => !this.cache.has(b));
+      await Promise.all(need.map(async (b) => {
+        const got = await _RangeBloom.read(this.fetchFn, this.url, HEADER_SIZE + b, HEADER_SIZE + b);
+        if (got.length !== 1) throw new Error("bloom.bin: \u0111\u1ECDc theo \u0111o\u1EA1n tr\u1EA3 v\u1EC1 sai \u0111\u1ED9 d\xE0i");
+        this.cache.set(b, got[0]);
+      }));
+    }
+    has(password) {
+      if (this.full) return this.full.has(password);
+      return bloomPositions(enc2.encode(password), this.k, this.m).every((pos) => {
+        const byte = this.cache.get(Math.floor(pos / 8));
+        if (byte === void 0) throw new Error("ch\u01B0a g\u1ECDi prepare() cho m\u1EADt kh\u1EA9u n\xE0y");
+        return (byte >> (pos & 7) & 1) === 1;
+      });
+    }
+  };
 
   // src/extension/background.ts
   var env = { url: (p) => chrome.runtime.getURL(`data/${p}`) };
   var ready = null;
-  var full = null;
-  function engine() {
+  function load() {
     ready ??= (async () => {
-      const [data, markov] = await Promise.all([loadAudit(env, true), loadMarkov(env)]);
-      return new AnalysisEngine(data, markov);
+      const [dict, markov, bloom] = await Promise.all([
+        fetch(env.url("audit_dict.bin")).then((r) => r.arrayBuffer()),
+        loadMarkov(env),
+        RangeBloom.open(env.url("bloom.bin"))
+      ]);
+      const engine = new AnalysisEngine(decodeAuditData(dict), markov);
+      engine.bloom = bloom;
+      return { engine, bloom };
     })().catch((err) => {
       ready = null;
       throw err;
     });
     return ready;
   }
-  function complete() {
-    full ??= (async () => {
-      const e = await engine();
-      e.bloom = await loadBloom(env);
-      e.data = await loadAudit(env);
-    })().catch((err) => {
-      full = null;
-      throw err;
-    });
-    return full;
+  async function analyzeMessage(password) {
+    const { engine, bloom } = await load();
+    await bloom.prepare(AnalysisEngine.clip(password));
+    return engine.run(password);
   }
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id || msg?.type !== "analyze" || typeof msg.password !== "string") return false;
-    (msg.wait ? complete().then(engine) : engine()).then((e) => {
-      sendResponse({ ok: true, verdict: e.run(msg.password), pending: e.bloom === null });
-      setTimeout(() => void complete(), 0);
-    }).catch((err) => sendResponse({ ok: false, error: String(err) }));
+    analyzeMessage(msg.password).then((verdict) => sendResponse({ ok: true, verdict })).catch((err) => sendResponse({ ok: false, error: String(err) }));
     return true;
   });
-  setTimeout(() => void complete(), 0);
+  void load();
 })();

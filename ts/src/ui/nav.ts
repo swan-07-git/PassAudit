@@ -25,4 +25,7 @@ export function mountNav(active: string, host: HTMLElement = document.body): voi
       h("ul", null, ...LINKS.map(([id, href, label]) => h("li", null, h("a", { href, "aria-current": id === active ? "page" : null }, label)))),
       toggle));
   host.prepend(nav);
+  // PWA: cài được lên máy và dùng khi mất mạng
+  if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (!document.querySelector('link[rel="manifest"]')) document.head.append(h("link", { rel: "manifest", href: "/app.webmanifest" }));
 }

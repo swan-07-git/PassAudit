@@ -1,13 +1,15 @@
 import {
   analyze,
+  crackTimeText,
   generatePassphrase,
   loadAudit,
   loadBloom,
   loadMarkov,
   loadWordlist,
+  passphraseEntropyBits,
   scoreOf,
   webEnv
-} from "./chunk-NG65URIF.js";
+} from "./chunk-WRRKBU3B.js";
 import {
   append,
   clear,
@@ -15,7 +17,25 @@ import {
   fmtGuesses,
   h,
   mountNav
-} from "./chunk-RPQBG3XR.js";
+} from "./chunk-6IMGONZA.js";
+
+// src/vn.ts
+var NAMES = "nguyen tran pham hoang huynh phan dang bui ngo duong dinh trinh truong thien anh linh trang huong thao phuong ngoc hang thuy hanh yen nhung quynh huyen dung tuan minh duc hung thanh trung quang long nam khanh hieu dat son tung khoa phong quan hai nga mai lan hoa".split(" ");
+var fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/@/g, "a").replace(/\$/g, "s");
+function vnCheck(password) {
+  const s = fold(password);
+  if (/^(\+?84|0)[35789]\d{8}$/.test(s.replace(/[\s.-]/g, ""))) return { kinds: ["s\u1ED1 \u0111i\u1EC7n tho\u1EA1i Vi\u1EC7t Nam"], cap: 1 };
+  const kinds = [];
+  let rest = s;
+  for (const n of [...NAMES].sort((a, b) => b.length - a.length)) if (rest.includes(n)) rest = rest.split(n).join(" ");
+  const hasName = rest !== s;
+  const date = /(19[5-9]\d|20[0-2]\d)|(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(\d\d)?/.test(s);
+  if (/(\+?84|0)[35789]\d{8}/.test(s)) kinds.push("s\u1ED1 \u0111i\u1EC7n tho\u1EA1i");
+  const nameBased = hasName && rest.replace(/[^a-z]/g, "").length <= 2;
+  if (nameBased) kinds.push("h\u1ECD t\xEAn ng\u01B0\u1EDDi Vi\u1EC7t");
+  if (nameBased && date) kinds.push("n\u0103m ho\u1EB7c ng\xE0y sinh");
+  return { kinds, cap: kinds.length ? 1 : 4 };
+}
 
 // src/feedback.ts
 var WARNING_TEXT = {
@@ -43,15 +63,21 @@ var PATTERN_LABEL = {
 
 // src/ui/engine.ts
 var MAX_LEN = 256;
-var AnalysisEngine = class {
+var AnalysisEngine = class _AnalysisEngine {
   constructor(data, markov) {
     this.data = data;
     this.markov = markov;
   }
+  /** Bộ lọc mật khẩu đã lộ: Bloom đầy đủ (trang web) hoặc RangeBloom (tiện ích). */
   bloom = null;
+  /** Phần mật khẩu thực sự được chấm (cắt ở MAX_LEN ký tự). */
+  static clip(password) {
+    const chars = Array.from(password);
+    return chars.length > MAX_LEN ? chars.slice(0, MAX_LEN).join("") : password;
+  }
   run(password) {
-    const truncated = Array.from(password).length > MAX_LEN;
-    const pw = truncated ? Array.from(password).slice(0, MAX_LEN).join("") : password;
+    const pw = _AnalysisEngine.clip(password);
+    const truncated = pw !== password;
     const result2 = analyze(pw, this.data);
     const markovLog10 = this.markov && pw ? this.markov.guessesLog10(pw) : null;
     const theoryLog10 = pw ? result2.length * Math.log10(result2.cardinality) : 0;
@@ -63,6 +89,12 @@ var AnalysisEngine = class {
 };
 
 // src/ui/analysis.ts
+var SCENARIOS = [
+  ["\u0110\u0103ng nh\u1EADp web c\xF3 gi\u1EDBi h\u1EA1n (10 l\u1EA7n/gi\xE2y)", 10],
+  ["\u0110\u0103ng nh\u1EADp web kh\xF4ng gi\u1EDBi h\u1EA1n (10\u2074/gi\xE2y)", 1e4],
+  ["L\u1ED9 c\u01A1 s\u1EDF d\u1EEF li\u1EC7u, b\u0103m ch\u1EADm bcrypt/Argon2 (10\u2075/gi\xE2y)", 1e5],
+  ["L\u1ED9 c\u01A1 s\u1EDF d\u1EEF li\u1EC7u, b\u0103m nhanh MD5/SHA (10\xB9\u2070/gi\xE2y)", 1e10]
+];
 var TYPES = ["dictionary", "leet", "keyboard", "date", "repeat", "sequence", "bruteforce"];
 function bar(label, log10, max, note) {
   const pct = log10 === null ? 0 : Math.max(1, Math.min(100, log10 / max * 100));
@@ -107,13 +139,11 @@ function renderVerdict(root, v, hasPassword, bloomState2) {
       { class: "kv" },
       h("dt", null, "S\u1ED1 l\u1EA7n \u0111o\xE1n \u01B0\u1EDBc l\u01B0\u1EE3ng"),
       h("dd", null, `${fmtGuesses(v.finalLog10)} (${fmtBits(v.finalLog10)})`),
-      h("dt", null, "T\u1EA5n c\xF4ng tr\u1EF1c tuy\u1EBFn (10\u2074 l\u1EA7n/gi\xE2y)"),
-      h("dd", null, r.crackTime.online_1e4),
-      h("dt", null, "T\u1EA5n c\xF4ng ngo\u1EA1i tuy\u1EBFn (10\xB9\u2070 l\u1EA7n/gi\xE2y)"),
-      h("dd", null, r.crackTime.offline_1e10),
       h("dt", null, "Ki\u1EC3m tra r\xF2 r\u1EC9 (Bloom)"),
       h("dd", null, bloomState2 === "on" ? v.leaked ? "C\xF3 trong danh s\xE1ch" : "Kh\xF4ng th\u1EA5y trong 10 tri\u1EC7u m\u1EADt kh\u1EA9u" : bloomState2 === "loading" ? "\u0110ang t\u1EA3i\u2026" : "Ch\u01B0a b\u1EADt")
     ),
+    h("h3", null, "B\u1ECB d\xF2 trong bao l\xE2u?"),
+    h("table", { class: "tbl" }, h("tbody", null, ...SCENARIOS.map(([name, rate]) => h("tr", null, h("td", null, name), h("td", null, v.leaked ? "g\u1EA7n nh\u01B0 ngay l\u1EADp t\u1EE9c (\u0111\xE3 l\u1ED9)" : crackTimeText(v.finalLog10, rate)))))),
     // dải mẫu
     h("h3", null, "C\u1EA5u tr\xFAc ph\xE1t hi\u1EC7n \u0111\u01B0\u1EE3c"),
     h("div", { class: "strip", "aria-label": "C\xE1c m\u1EABu ph\xE1t hi\u1EC7n tr\xEAn t\u1EEBng k\xFD t\u1EF1" }, ...chipCells(v)),
@@ -150,24 +180,6 @@ function chipCells(v) {
   return out;
 }
 
-// src/vn.ts
-var NAMES = "nguyen tran pham hoang huynh phan dang bui ngo duong dinh trinh truong thien anh linh trang huong thao phuong ngoc hang thuy hanh yen nhung quynh huyen dung tuan minh duc hung thanh trung quang long nam khanh hieu dat son tung khoa phong quan hai nga mai lan hoa".split(" ");
-var fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/@/g, "a").replace(/\$/g, "s");
-function vnCheck(password) {
-  const s = fold(password);
-  if (/^(\+?84|0)[35789]\d{8}$/.test(s.replace(/[\s.-]/g, ""))) return { kinds: ["s\u1ED1 \u0111i\u1EC7n tho\u1EA1i Vi\u1EC7t Nam"], cap: 1 };
-  const kinds = [];
-  let rest = s;
-  for (const n of [...NAMES].sort((a, b) => b.length - a.length)) if (rest.includes(n)) rest = rest.split(n).join(" ");
-  const hasName = rest !== s;
-  const date = /(19[5-9]\d|20[0-2]\d)|(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(\d\d)?/.test(s);
-  if (/(\+?84|0)[35789]\d{8}/.test(s)) kinds.push("s\u1ED1 \u0111i\u1EC7n tho\u1EA1i");
-  const nameBased = hasName && rest.replace(/[^a-z]/g, "").length <= 2;
-  if (nameBased) kinds.push("h\u1ECD t\xEAn ng\u01B0\u1EDDi Vi\u1EC7t");
-  if (nameBased && date) kinds.push("n\u0103m ho\u1EB7c ng\xE0y sinh");
-  return { kinds, cap: kinds.length ? 1 : 4 };
-}
-
 // src/pages/audit.ts
 mountNav("audit");
 var app = document.getElementById("app");
@@ -182,6 +194,28 @@ var result = h("div", { id: "result", "aria-live": "polite" });
 var netBadge = h("span", { class: "badge net" }, "Y\xEAu c\u1EA7u m\u1EA1ng khi g\xF5: 0");
 var bloomBtn = h("button", { type: "button", class: "primary" }, "B\u1EADt ki\u1EC3m tra r\xF2 r\u1EC9 (t\u1EA3i 20 MB m\u1ED9t l\u1EA7n)");
 var bloomMsg = h("span", { class: "hint" }, "");
+var suggestion = h("div", { "aria-live": "polite" });
+var words = [];
+function use(x) {
+  input.value = x;
+  refresh();
+  input.focus();
+}
+var suggestBtn = h("button", { type: "button", class: "ghost", onclick: async () => {
+  try {
+    if (!words.length) words = await loadWordlist(webEnv);
+    const p = generatePassphrase(words, { words: 5, capitalize: true, addDigit: true });
+    const bits = passphraseEntropyBits(words, { words: 5, addDigit: true });
+    suggestion.replaceChildren(
+      h("output", { class: "gen-out" }, p),
+      h("p", { class: "hint" }, `C\u1EE5m 5 \xE2m ti\u1EBFt ng\u1EABu nhi\xEAn, kho\u1EA3ng ${Math.round(bits)} bit. H\xE3y t\u1EA1o c\u1EE5m c\u1EE7a ri\xEAng b\u1EA1n, \u0111\u1EEBng chia s\u1EBB.`),
+      h("button", { type: "button", class: "ghost", onclick: () => use(p) }, "Ch\u1EA5m th\u1EED c\u1EE5m n\xE0y")
+    );
+  } catch (e) {
+    suggestion.replaceChildren(h("div", { class: "alert" }, String(e)));
+  }
+} }, "\u2728 G\u1EE3i \xFD m\u1EADt kh\u1EA9u m\u1EA1nh, d\u1EC5 nh\u1EDB");
+var printBtn = h("button", { type: "button", class: "ghost", onclick: () => window.print() }, "\u{1F5A8} In / l\u01B0u PDF k\u1EBFt qu\u1EA3 (kh\xF4ng k\xE8m m\u1EADt kh\u1EA9u)");
 var engine = null;
 var bloomState = "off";
 app.append(
@@ -197,15 +231,18 @@ app.append(
     h("label", { for: "pw", class: "lbl" }, "M\u1EADt kh\u1EA9u"),
     h("div", { class: "pw-row" }, input, show),
     h("p", { id: "pw-help", class: "hint" }, "Kh\xF4ng c\xF3 y\xEAu c\u1EA7u m\u1EA1ng n\xE0o ch\u1EE9a m\u1EADt kh\u1EA9u. B\u1ED9 \u0111\u1EBFm b\xEAn d\u01B0\u1EDBi \u0111o tr\u1EF1c ti\u1EBFp s\u1ED1 y\xEAu c\u1EA7u t\xE0i nguy\xEAn k\u1EC3 t\u1EEB l\xFAc b\u1EA1n b\u1EAFt \u0111\u1EA7u g\xF5.", " ", netBadge),
-    h("div", { class: "inline" }, bloomBtn, bloomMsg)
+    h(
+      "div",
+      { class: "inline ex" },
+      h("span", { class: "hint" }, "Th\u1EED v\xED d\u1EE5:"),
+      ...["123456", "P@ssw0rd", "matkhau2026", "qwerty!@#"].map((x) => h("button", { type: "button", class: "ghost chip", onclick: () => use(x) }, x))
+    ),
+    h("div", { class: "inline" }, bloomBtn, bloomMsg),
+    h("div", { class: "inline" }, suggestBtn, printBtn),
+    suggestion
   ),
   h("section", { class: "card", id: "out" }, result)
 );
-var words = [];
-loadWordlist(webEnv).then((w) => {
-  words = w;
-}).catch(() => {
-});
 var TIPS = {
   dictionary: "C\xF3 t\u1EEB ho\u1EB7c m\u1EADt kh\u1EA9u ph\u1ED5 bi\u1EBFn.",
   leet: "Thay a\u2192@, o\u21920 h\u1EA7u nh\u01B0 kh\xF4ng gi\xFAp \xEDch.",
@@ -221,12 +258,8 @@ function advice(score, leaked, vn, types) {
     ...[...new Set(types)].map((t) => TIPS[t] ?? ""),
     input.value.length < 15 ? "N\xEAn d\xE0i t\u1EEB 15 k\xFD t\u1EF1 tr\u1EDF l\xEAn." : ""
   ].filter(Boolean);
-  const out = h("code", null, "");
-  const make = h("button", { type: "button", class: "ghost", onclick: () => {
-    if (words.length) out.textContent = generatePassphrase(words, { words: 5 });
-  } }, "G\u1EE3i \xFD c\u1EE5m m\u1EADt kh\u1EA9u m\u1EDBi");
   if (!tips.length && score >= 4) return h("p", { class: "hint" }, "Ch\u01B0a ph\xE1t hi\u1EC7n \u0111i\u1EC3m y\u1EBFu r\xF5 r\xE0ng. \u0110\u1EEBng d\xF9ng l\u1EA1i m\u1EADt kh\u1EA9u n\xE0y \u1EDF n\u01A1i kh\xE1c.");
-  return h("div", { class: "alert" }, h("strong", null, "C\xE1ch c\u1EA3i thi\u1EC7n"), h("ul", null, ...tips.map((t) => h("li", null, t))), make, " ", out);
+  return h("div", { class: "alert" }, h("strong", null, "C\xE1ch c\u1EA3i thi\u1EC7n"), h("ul", null, ...tips.map((t) => h("li", null, t))));
 }
 var baseline = -1;
 var reqCount = () => performance.getEntriesByType("resource").length;

@@ -13,3 +13,4 @@ mutants/
 ts/node_modules/
 ts/build-test/
 extension/data/
+dist/

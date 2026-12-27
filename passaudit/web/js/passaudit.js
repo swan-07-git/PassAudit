@@ -42,6 +42,25 @@ var HEADER_SIZE = 32;
 var enc = new TextEncoder();
 var BloomFormatError = class extends Error {
 };
+function parseBloomHeader(u8) {
+  if (u8.length < HEADER_SIZE) throw new BloomFormatError("t\u1EC7p qu\xE1 ng\u1EAFn");
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== "PABF") throw new BloomFormatError("sai magic");
+  if (dv.getUint8(4) !== 1) throw new BloomFormatError("phi\xEAn b\u1EA3n kh\xF4ng h\u1ED7 tr\u1EE3");
+  const k = dv.getUint8(5);
+  const m = Number(dv.getBigUint64(8, true));
+  const n = Number(dv.getBigUint64(16, true));
+  if (dv.getUint32(24, true) !== 1) throw new BloomFormatError("hash_id kh\xF4ng h\u1ED7 tr\u1EE3");
+  if (k < 1 || k > 32 || m < 1 || m >= 2 ** 32) throw new BloomFormatError("tham s\u1ED1 m/k kh\xF4ng h\u1EE3p l\u1EC7");
+  return { m, k, n };
+}
+function bloomPositions(key, k, m) {
+  const h1 = murmur3_32(key, SEED1);
+  const h2 = murmur3_32(key, SEED2);
+  const out = [];
+  for (let i = 0; i < k; i++) out.push((h1 + i * h2) % m);
+  return out;
+}
 var Bloom = class _Bloom {
   constructor(m, k, n, bits) {
     this.m = m;
@@ -51,26 +70,13 @@ var Bloom = class _Bloom {
   }
   static fromBuffer(buf) {
     const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-    if (u8.length < HEADER_SIZE) throw new BloomFormatError("t\u1EC7p qu\xE1 ng\u1EAFn");
-    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-    if (String.fromCharCode(u8[0], u8[1], u8[2], u8[3]) !== "PABF") throw new BloomFormatError("sai magic");
-    if (dv.getUint8(4) !== 1) throw new BloomFormatError("phi\xEAn b\u1EA3n kh\xF4ng h\u1ED7 tr\u1EE3");
-    const k = dv.getUint8(5);
-    const m = Number(dv.getBigUint64(8, true));
-    const n = Number(dv.getBigUint64(16, true));
-    if (dv.getUint32(24, true) !== 1) throw new BloomFormatError("hash_id kh\xF4ng h\u1ED7 tr\u1EE3");
-    if (k < 1 || k > 32 || m < 1 || m >= 2 ** 32) throw new BloomFormatError("tham s\u1ED1 m/k kh\xF4ng h\u1EE3p l\u1EC7");
+    const { m, k, n } = parseBloomHeader(u8);
     const size = Math.ceil(m / 8);
     if (u8.length !== HEADER_SIZE + size) throw new BloomFormatError("\u0111\u1ED9 d\xE0i m\u1EA3ng bit kh\xF4ng kh\u1EDBp");
     return new _Bloom(m, k, n, u8.subarray(HEADER_SIZE));
   }
-  /** Vị trí bit thứ i = (h1 + i·h2) mod m; mọi số trung gian < 2^53 nên dùng Number chính xác. */
   positions(key) {
-    const h1 = murmur3_32(key, SEED1);
-    const h2 = murmur3_32(key, SEED2);
-    const out = [];
-    for (let i = 0; i < this.k; i++) out.push((h1 + i * h2) % this.m);
-    return out;
+    return bloomPositions(key, this.k, this.m);
   }
   hasBytes(key) {
     const h1 = murmur3_32(key, SEED1);
@@ -278,38 +284,14 @@ function cardinality(chars) {
   if (chars.some((ch) => ch.codePointAt(0) >= 128)) c += 100;
   return Math.max(c, 1);
 }
-var SubstringScan = class {
-  words = /* @__PURE__ */ new Set();
-  longest = 0;
-  constructor(patterns) {
-    for (const p of patterns) {
-      const n = cpLen(p);
-      if (n < MIN_TOKEN) continue;
-      this.words.add(p);
-      if (n > this.longest) this.longest = n;
-    }
-  }
-  findAll(text) {
-    const out = [];
-    const low = text.map((c) => foldText(c));
-    for (let end = 1; end <= text.length; end++) {
-      for (let start = Math.max(0, end - this.longest); start <= end - MIN_TOKEN; start++) {
-        const w = low.slice(start, end).join("");
-        if (this.words.has(w)) out.push({ start, endExclusive: end, pattern: w, index: 0 });
-      }
-    }
-    return out;
-  }
-};
-function buildAuditData(passwords, english, vietnamese, fast = false) {
-  const matcher = (keys) => fast ? new SubstringScan(keys) : new AhoCorasick(keys.filter((w) => cpLen(w) >= MIN_TOKEN), true);
+function buildAuditData(passwords, english, vietnamese) {
   const dicts = [];
   for (const [name, words] of [["passwords", passwords], ["english", english]]) {
     const rank = /* @__PURE__ */ new Map();
     words.forEach((w, i) => {
       if (!rank.has(w)) rank.set(w, i + 1);
     });
-    dicts.push({ name, ac: matcher([...rank.keys()]), rank });
+    dicts.push({ name, ac: new AhoCorasick([...rank.keys()].filter((w) => cpLen(w) >= MIN_TOKEN), true), rank });
   }
   const vr = /* @__PURE__ */ new Map();
   vietnamese.forEach((w, i) => {
@@ -319,7 +301,7 @@ function buildAuditData(passwords, english, vietnamese, fast = false) {
     const s = stripMarks(w);
     if (s !== w && (!vr.has(s) || vr.get(s) > i + 1)) vr.set(s, i + 1);
   });
-  dicts.push({ name: "vietnamese", ac: matcher([...vr.keys()]), rank: vr });
+  dicts.push({ name: "vietnamese", ac: new AhoCorasick([...vr.keys()].filter((w) => cpLen(w) >= MIN_TOKEN), true), rank: vr });
   return { dictionaries: dicts };
 }
 function parseWordList(text) {
@@ -899,6 +881,7 @@ export {
   analyze,
   assemblePassphrase,
   bestCover,
+  bloomPositions,
   buildAuditData,
   cardinality,
   caseMult,
@@ -915,6 +898,7 @@ export {
   log10Add,
   log10Factorial,
   murmur3_32,
+  parseBloomHeader,
   parseWordList,
   passphraseEntropyBits,
   patternsByLength,

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26",
+ "generated": "2026-12-27",
  "items": [
   {
    "id": "F1",
@@ -199,7 +199,7 @@
    "title": "Phản hồi < 50 ms, không gửi dữ liệu",
    "requirement": "< 50 ms mỗi lần gõ; kiểm chứng bằng theo dõi mạng của trình duyệt.",
    "status": "done",
-   "result": "Trang web: xử lý p99 2,00 ms, đến khung hình vẽ lớn nhất 38,9 ms. Tiện ích: popup lớn nhất 32,2 ms; khởi động nguội (3 lần) lớn nhất 32,6 ms; lần gõ đầu sau khi chọn ô mật khẩu 1,6 ms. Yêu cầu mạng khi gõ: 0; yêu cầu chứa mật khẩu: 0. Đo trên Windows 11 bằng Chromium của Playwright; độ trễ huy hiệu trên trang chưa đo riêng.",
+   "result": "Xử lý p99 1,71 ms (đến khung hình vẽ p99 32,9 ms); popup tiện ích p99 31,8 ms; tiện ích khởi động nguội (60 lần): trung vị 35,7 ms, lớn nhất 42,8 ms; yêu cầu mạng khi gõ: 0; yêu cầu chứa mật khẩu: 0. Đo trên máy dựng (Chromium headless); máy khác sẽ khác. Huy hiệu trên trang dùng cùng đường tin nhắn nhưng chưa đo riêng độ trễ.",
    "evidence": [
     "reports/n3_browser.md",
     "scripts/n3_browser.py"
@@ -222,7 +222,7 @@
    "title": "Độ phủ và kiểm thử đột biến",
    "requirement": "Độ phủ nhánh ≥ 85 %; kiểm thử đột biến lõi.",
    "status": "done",
-   "result": "Độ phủ nhánh+dòng 97 % toàn gói. Đột biến bị phát hiện: counting 257/262, Bloom 291/317, PIN/mẫu 355/376, Aho–Corasick 198/223, Hopcroft 255/316, Markov model 428/497, Monte Carlo 77/102, stats 96/124, audit 1071/1550 (69 %, còn yếu nhất).",
+   "result": "Độ phủ nhánh+dòng 97 % toàn gói. Đột biến bị phát hiện: counting 257/262, Bloom 291/317, PIN/mẫu 355/376, Aho–Corasick 198/223, Hopcroft 255/316, Markov model 428/497, Monte Carlo 77/102, stats 96/124, audit 1071/1550 (69 %, còn yếu nhất). Số đột biến automata/audit đo trước đợt mở rộng v3.",
    "evidence": [
     "reports/mutation_counting.md",
     "reports/mutation_bloom.md",
@@ -259,7 +259,7 @@
    "title": "CI gồm Lean",
    "requirement": "CI chạy kiểu tĩnh, test, Lean không sorry.",
    "status": "done",
-   "result": "GitHub Actions chạy thành công cả ba công việc Python, TypeScript và Lean (lần chạy số 5, commit 2e3ec6d).",
+   "result": "GitHub Actions chạy thành công cả ba công việc Python, TypeScript và Lean.",
    "evidence": [
     ".github/workflows/ci.yml"
    ]
@@ -281,6 +281,6 @@
   "Tiện ích gửi mật khẩu từ content script đến service worker CỦA CHÍNH NÓ bằng tin nhắn nội bộ trình duyệt (không qua mạng).",
   "Tiện ích chạy trên mọi trang http/https nên trình duyệt sẽ cảnh báo quyền đọc trang; nó không lưu và không gửi gì ra ngoài.",
   "Bộ chấm chỉ chấm 256 ký tự đầu. Mô hình Markov chỉ biết ASCII in được: ký tự có dấu tính chi phí cố định.",
-  "Số đo thời gian lấy trên máy dựng 2 lõi (riêng N3b đo trên Windows 11); máy khác sẽ khác."
+  "Số đo thời gian lấy trên máy dựng 2 lõi; máy khác sẽ khác."
  ]
 }

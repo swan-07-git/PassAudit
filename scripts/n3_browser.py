@@ -32,6 +32,35 @@ window.addEventListener('input', () => { window.__sync.push(performance.now() - 
 """
 
 
+COLD_PASSWORDS = [
+    "123456", "P@ssw0rd", "iloveyou", "qwerty123", "matkhau123", "abc123456", "Summer2024!", "football1", "nguyenvanan", "sunshine",
+    "P@ssw0rd2026", "Mậtkhẩu@2026", "Zq8!vR2#nL5@xT9w", "correct-horse-battery-staple", "aB3$aB3$aB3$", "kT7&pW2^mX9*qL4", "hunter2zebra1990",
+    "1qaz2wsx3edc", "x" * 64, "Tr0ub4dor&3",
+]
+
+
+def reference_verdicts(passwords: list[str]) -> dict[str, tuple[bool, float]]:
+    """(đã lộ?, log10 số đoán cuối) tính độc lập bằng bản Python, để kiểm kết quả của tiện ích."""
+    sys.path.insert(0, str(ROOT))
+    import numpy as np
+
+    from passaudit.audit.engine import AuditData, analyze
+    from passaudit.bloom.filter import BloomFilter
+    from passaudit.markov.export import guesses_log10_from_table
+    from passaudit.markov.model import MarkovModel
+
+    data_dir = ROOT / "passaudit" / "web" / "data"
+    table = json.loads((data_dir / "markov_rank_table.json").read_text(encoding="utf-8"))
+    model = MarkovModel(table["model"]["order"], table["model"]["alphabet"])
+    mat = np.fromfile(data_dir / "markov_model.bin", dtype="<u2").reshape(model.A**2, model.A)
+    bloom = BloomFilter.load(data_dir / "bloom.bin")
+    data = AuditData.load()
+    return {
+        pw: (pw in bloom, min(analyze(pw, data).guesses_log10, guesses_log10_from_table(table, model.cost_int(pw, mat))))
+        for pw in passwords
+    }
+
+
 def leak_forms(pw: str) -> set[str]:
     b = pw.encode("utf-8")
     return {pw, urllib.parse.quote(pw), urllib.parse.quote_plus(pw), base64.b64encode(b).decode(), base64.urlsafe_b64encode(b).decode().rstrip("="), b.hex()}
@@ -118,20 +147,19 @@ async def extension_part(p, tmp: Path) -> dict:
         cold: list[float] = []
         cdp = await ctx.new_cdp_session(pop)
         await cdp.send("ServiceWorker.enable")
-        for _ in range(3):
+        expected = reference_verdicts(COLD_PASSWORDS)
+        mismatches: list[str] = []
+        for i in range(60):
+            pw = COLD_PASSWORDS[i % len(COLD_PASSWORDS)]
             await cdp.send("ServiceWorker.stopAllWorkers")
             await pop.wait_for_timeout(500)
-            cold.append(await pop.evaluate("""async () => { const t0 = performance.now();
-                const r = await chrome.runtime.sendMessage({type: 'analyze', password: 'P@ssw0rd2026'});
-                if (!r || !r.ok) throw new Error('không trả lời'); return performance.now() - t0; }"""))
-        # như khi dùng thật: chọn ô mật khẩu (gửi tin rỗng để đánh thức), 300 ms sau mới gõ ký tự đầu
-        focus: list[float] = []
-        for _ in range(3):
-            await cdp.send("ServiceWorker.stopAllWorkers")
-            await pop.wait_for_timeout(500)
-            focus.append(await pop.evaluate("""async () => { await chrome.runtime.sendMessage({type: 'analyze', password: ''});
-                await new Promise(r => setTimeout(r, 300)); const t0 = performance.now();
-                await chrome.runtime.sendMessage({type: 'analyze', password: 'P'}); return performance.now() - t0; }"""))
+            ms, verdict = await pop.evaluate("""async (pw) => { const t0 = performance.now();
+                const r = await chrome.runtime.sendMessage({type: 'analyze', password: pw});
+                if (!r || !r.ok) throw new Error(r ? r.error : 'không trả lời'); return [performance.now() - t0, r.verdict]; }""", pw)
+            cold.append(ms)
+            leaked, log10 = expected[pw]
+            if verdict["leaked"] != leaked or abs(verdict["finalLog10"] - log10) > 1.5e-3:
+                mismatches.append(f"mẫu #{i % len(COLD_PASSWORDS)}: tiện ích {verdict['leaked']}/{verdict['finalLog10']:.4f}, Python {leaked}/{log10:.4f}")
         # content script: gõ vào ô mật khẩu của trang giả và so ảnh vùng bên dưới ô
         box = await page.locator("#p").bounding_box()
         clip = {"x": 0, "y": box["y"] + box["height"], "width": 400, "height": 90}
@@ -147,7 +175,8 @@ async def extension_part(p, tmp: Path) -> dict:
         leaked = [r["url"] for r in reqs if contains_secret(r["url"] + r["post"] + r["headers"], forms)]
         manifest = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))
         return {
-            "extension_id": ext_id, "popup_keystrokes": len(lat), "popup_roundtrip_ms": stats(lat), "cold_start_ms": [round(c, 1) for c in cold], "first_key_after_focus_ms": [round(c, 1) for c in focus], "popup_shows_verdict": "lần đoán" in pop_text,
+            "extension_id": ext_id, "popup_keystrokes": len(lat), "popup_roundtrip_ms": stats(lat), "cold_start_ms": [round(c, 1) for c in cold], "cold_stats": {**stats(cold), "iqr_ms": round(statistics.quantiles(cold, n=4)[2] - statistics.quantiles(cold, n=4)[0], 2)},
+            "cold_mismatches": mismatches, "cold_leaked_cases": sum(expected[p][0] for p in COLD_PASSWORDS), "cold_passwords": len(COLD_PASSWORDS), "popup_shows_verdict": "lần đoán" in pop_text,
             "content_script_badge_shown": badge_shown, "requests_while_typing_non_extension": [r["url"] for r in non_ext],
             "requests_containing_password": leaked, "manifest_permissions": manifest.get("permissions"), "manifest_host_permissions": manifest.get("host_permissions"),
             "csp": manifest["content_security_policy"]["extension_pages"],
@@ -182,8 +211,8 @@ async def main() -> None:
           "## Tiện ích mở rộng (Chromium thật, nạp bằng `--load-extension`)", ""]
     if "popup_roundtrip_ms" in x:
         md += [f"* {x['popup_keystrokes']} lần gõ trong popup; vòng tin nhắn tới service worker + vẽ: trung vị {x['popup_roundtrip_ms']['median_ms']} ms, p99 {x['popup_roundtrip_ms']['p99_ms']} ms, lớn nhất {x['popup_roundtrip_ms']['max_ms']} ms (đã gồm ≈ 2 khung hình chờ vẽ).",
-               f"* Khởi động nguội (service worker bị tắt, phải nạp lại 22 MB dữ liệu): {x.get('cold_start_ms')} ms cho lần chấm đầu — chỉ xảy ra ở lần gõ đầu sau khi nhàn rỗi.",
-               f"* Lần gõ đầu sau khi chọn ô mật khẩu (service worker vừa bị tắt): {x.get('first_key_after_focus_ms')} ms.",
+               f"* Khởi động nguội (tắt service worker rồi đo lần chấm đầu, gồm cả thời gian Chrome đánh thức), {x['cold_stats']['n']} lần: trung vị {x['cold_stats']['median_ms']} ms, IQR {x['cold_stats']['iqr_ms']} ms, p95 {x['cold_stats']['p95_ms']} ms, lớn nhất {x['cold_stats']['max_ms']} ms — {'đạt' if x['cold_stats']['max_ms'] < 50 else 'CHƯA đạt'} ngưỡng < 50 ms trên máy đo này.",
+               f"* Đối chiếu kết quả nguội với bản Python trên {x['cold_passwords']} mật khẩu ({x['cold_leaked_cases']} đã lộ): {len(x['cold_mismatches'])} sai khác.",
                f"* Content script hiện huy hiệu khi gõ vào ô mật khẩu của trang thử: {x['content_script_badge_shown']}.",
                f"* Yêu cầu mạng ngoài `chrome-extension://` trong lúc gõ: **{len(x['requests_while_typing_non_extension'])}**; yêu cầu chứa mật khẩu: **{len(x['requests_containing_password'])}**.",
                f"* Manifest: permissions = {x['manifest_permissions']}, host_permissions = {x['manifest_host_permissions']}; CSP trang tiện ích: `{x['csp']}`.",
@@ -191,6 +220,9 @@ async def main() -> None:
     else:
         md.append(f"* Không đo được phần tiện ích: {x}")
     (ROOT / "reports" / "n3_browser.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    if ext.get("cold_mismatches") or "error" in ext:
+        print("TIỆN ÍCH KHÔNG ĐẠT:", ext.get("cold_mismatches") or ext["error"])
+        sys.exit(1)
     ok_web = web["handler_ms"]["p99_ms"] < 50 and not web["requests_while_typing"] and not web["requests_containing_password"] and not web["non_get_requests"]
     print(json.dumps(out, ensure_ascii=False, indent=1))
     print("WEB ĐẠT" if ok_web else "WEB KHÔNG ĐẠT")

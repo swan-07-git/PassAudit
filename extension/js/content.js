@@ -54,7 +54,7 @@
     sh.append(box);
     place(input);
   }
-  async function onInput(e, wait = false) {
+  async function onInput(e) {
     const t = e.target;
     if (!(t instanceof HTMLInputElement) || t.type !== "password") return;
     const my = ++seq;
@@ -65,7 +65,7 @@
       return;
     }
     try {
-      const reply = await chrome.runtime.sendMessage({ type: "analyze", password: t.value, wait });
+      const reply = await chrome.runtime.sendMessage({ type: "analyze", password: t.value });
       if (my !== seq || !reply || !reply.ok) return;
       const v = reply.verdict;
       const first = v.result.warnings.find((w) => ["top100_password", "common_password", "dictionary", "leet", "keyboard", "date", "short"].includes(w));
@@ -75,15 +75,9 @@
         host?.remove();
         host = shadow = null;
       }, 6e3);
-      if (reply.pending && !wait) void onInput(e, true);
     } catch {
     }
   }
-  document.addEventListener("focusin", (e) => {
-    const t = e.target;
-    if (t instanceof HTMLInputElement && t.type === "password") void chrome.runtime.sendMessage({ type: "analyze", password: "" }).catch(() => {
-    });
-  }, true);
   document.addEventListener("input", (e) => {
     void onInput(e);
   }, true);

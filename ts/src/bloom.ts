@@ -6,6 +6,29 @@ const enc = new TextEncoder();
 
 export class BloomFormatError extends Error {}
 
+/** Đọc và kiểm tra 32 byte đầu của tệp PABF. */
+export function parseBloomHeader(u8: Uint8Array): { m: number; k: number; n: number } {
+  if (u8.length < HEADER_SIZE) throw new BloomFormatError("tệp quá ngắn");
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (String.fromCharCode(u8[0]!, u8[1]!, u8[2]!, u8[3]!) !== "PABF") throw new BloomFormatError("sai magic");
+  if (dv.getUint8(4) !== 1) throw new BloomFormatError("phiên bản không hỗ trợ");
+  const k = dv.getUint8(5);
+  const m = Number(dv.getBigUint64(8, true));
+  const n = Number(dv.getBigUint64(16, true));
+  if (dv.getUint32(24, true) !== 1) throw new BloomFormatError("hash_id không hỗ trợ");
+  if (k < 1 || k > 32 || m < 1 || m >= 2 ** 32) throw new BloomFormatError("tham số m/k không hợp lệ");
+  return { m, k, n };
+}
+
+/** k vị trí bit (h1 + i·h2) mod m; mọi số trung gian < 2^53 nên dùng Number chính xác. */
+export function bloomPositions(key: Uint8Array, k: number, m: number): number[] {
+  const h1 = murmur3_32(key, SEED1);
+  const h2 = murmur3_32(key, SEED2);
+  const out: number[] = [];
+  for (let i = 0; i < k; i++) out.push((h1 + i * h2) % m);
+  return out;
+}
+
 export class Bloom {
   private constructor(
     readonly m: number,
@@ -16,27 +39,14 @@ export class Bloom {
 
   static fromBuffer(buf: ArrayBuffer | Uint8Array): Bloom {
     const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-    if (u8.length < HEADER_SIZE) throw new BloomFormatError("tệp quá ngắn");
-    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
-    if (String.fromCharCode(u8[0]!, u8[1]!, u8[2]!, u8[3]!) !== "PABF") throw new BloomFormatError("sai magic");
-    if (dv.getUint8(4) !== 1) throw new BloomFormatError("phiên bản không hỗ trợ");
-    const k = dv.getUint8(5);
-    const m = Number(dv.getBigUint64(8, true));
-    const n = Number(dv.getBigUint64(16, true));
-    if (dv.getUint32(24, true) !== 1) throw new BloomFormatError("hash_id không hỗ trợ");
-    if (k < 1 || k > 32 || m < 1 || m >= 2 ** 32) throw new BloomFormatError("tham số m/k không hợp lệ");
+    const { m, k, n } = parseBloomHeader(u8);
     const size = Math.ceil(m / 8);
     if (u8.length !== HEADER_SIZE + size) throw new BloomFormatError("độ dài mảng bit không khớp");
     return new Bloom(m, k, n, u8.subarray(HEADER_SIZE));
   }
 
-  /** Vị trí bit thứ i = (h1 + i·h2) mod m; mọi số trung gian < 2^53 nên dùng Number chính xác. */
   positions(key: Uint8Array): number[] {
-    const h1 = murmur3_32(key, SEED1);
-    const h2 = murmur3_32(key, SEED2);
-    const out: number[] = [];
-    for (let i = 0; i < this.k; i++) out.push((h1 + i * h2) % this.m);
-    return out;
+    return bloomPositions(key, this.k, this.m);
   }
 
   hasBytes(key: Uint8Array): boolean {

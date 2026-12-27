@@ -35,6 +35,11 @@ Gói: `passaudit/bloom/`. Tệp nhị phân little-endian:
 * Kích thước tệp tối đa **20 000 000 byte** (đã tính 32 byte đầu). Tập nạp: đúng n = 10 000 000 mật khẩu duy nhất = thứ tự hợp nhất [toàn bộ `xato10m.txt` theo thứ tự dòng, rồi `rockyou.txt` theo thứ tự dòng, bỏ trùng] cắt ở 10⁷ xâu đầu (xâu UTF-8 không hợp lệ bị bỏ). Tập còn lại của rockyou (không nạp) dùng làm "âm tính thật" khi đo tỉ lệ dương tính giả (FPR), cùng với 10⁶ xâu ngẫu nhiên cố định seed.
 * Giao diện Python: `BloomFilter.create(m, k)`, `.add(b: bytes)`, `.__contains__`, `.save(path)`, `BloomFilter.load(path)`, `optimal_k(m, n)`, `theoretical_fpr(m, k, n)`, `exact_zero_bit_prob(m,k,n)`.
 
+### 1b. Đọc theo đoạn và `audit_dict.bin` (tiện ích)
+- Tiện ích đọc `bloom.bin` bằng tiêu đề `Range`: 32 byte đầu, rồi 1 byte cho mỗi trong k vị trí. Nếu trình duyệt bỏ qua `Range` và trả cả tệp thì dùng bộ lọc đầy đủ.
+  Chỉ cho phép URL `chrome-extension://` (không bao giờ đọc theo đoạn từ máy chủ).
+- `audit_dict.bin`: từ điển và bảng Aho–Corasick dựng sẵn; định dạng mô tả trong `passaudit/audit/compiled.py`, sinh bằng `scripts/build_dictbin.py`.
+
 ## 2. Mô hình Markov & ước lượng số lần đoán — F5/T5/N2
 Gói: `passaudit/markov/`.
 * Bảng chữ cái: các ký tự ASCII in được (0x20–0x7E, 95 ký tự) + ký hiệu kết thúc `$`; mật khẩu có ký tự ngoài ASCII in được bị **bỏ khỏi huấn luyện** và, khi chấm, ký tự lạ được gộp thành một ký hiệu `?` có chi phí cố định (ghi rõ trong tài liệu). Mô hình bậc n (n = 1..4, tham số) với làm trơn có backoff (chọn và chứng minh phương án; ví dụ nội suy Kneser–Ney hoặc add-δ + backoff — phải *chuẩn hoá đúng* để p là phân phối xác suất).

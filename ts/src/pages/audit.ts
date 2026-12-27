@@ -1,9 +1,9 @@
+import { vnCheck } from "../vn.js";
 import { mountNav } from "../ui/nav.js";
 import { h } from "../ui/dom.js";
+import { generatePassphrase, passphraseEntropyBits } from "../passphrase.js";
 import { loadAudit, loadBloom, loadMarkov, loadWordlist, webEnv } from "../ui/data.js";
 import { AnalysisEngine, renderVerdict } from "../ui/analysis.js";
-import { vnCheck } from "../vn.js";
-import { generatePassphrase } from "../passphrase.js";
 
 mountNav("audit");
 const app = document.getElementById("app")!;
@@ -18,6 +18,20 @@ const result = h("div", { id: "result", "aria-live": "polite" });
 const netBadge = h("span", { class: "badge net" }, "Yêu cầu mạng khi gõ: 0");
 const bloomBtn = h("button", { type: "button", class: "primary" }, "Bật kiểm tra rò rỉ (tải 20 MB một lần)");
 const bloomMsg = h("span", { class: "hint" }, "");
+const suggestion = h("div", { "aria-live": "polite" });
+let words: string[] = [];
+function use(x: string): void { input.value = x; refresh(); input.focus(); }
+const suggestBtn = h("button", { type: "button", class: "ghost", onclick: async () => {
+  try {
+    if (!words.length) words = await loadWordlist(webEnv);
+    const p = generatePassphrase(words, { words: 5, capitalize: true, addDigit: true });
+    const bits = passphraseEntropyBits(words, { words: 5, addDigit: true });
+    suggestion.replaceChildren(h("output", { class: "gen-out" }, p),
+      h("p", { class: "hint" }, `Cụm 5 âm tiết ngẫu nhiên, khoảng ${Math.round(bits)} bit. Hãy tạo cụm của riêng bạn, đừng chia sẻ.`),
+      h("button", { type: "button", class: "ghost", onclick: () => use(p) }, "Chấm thử cụm này"));
+  } catch (e) { suggestion.replaceChildren(h("div", { class: "alert" }, String(e))); }
+} }, "✨ Gợi ý mật khẩu mạnh, dễ nhớ");
+const printBtn = h("button", { type: "button", class: "ghost", onclick: () => window.print() }, "🖨 In / lưu PDF kết quả (không kèm mật khẩu)");
 let engine: AnalysisEngine | null = null;
 let bloomState: "off" | "loading" | "on" = "off";
 
@@ -28,12 +42,14 @@ app.append(
     h("label", { for: "pw", class: "lbl" }, "Mật khẩu"),
     h("div", { class: "pw-row" }, input, show),
     h("p", { id: "pw-help", class: "hint" }, "Không có yêu cầu mạng nào chứa mật khẩu. Bộ đếm bên dưới đo trực tiếp số yêu cầu tài nguyên kể từ lúc bạn bắt đầu gõ.", " ", netBadge),
-    h("div", { class: "inline" }, bloomBtn, bloomMsg)),
+    h("div", { class: "inline ex" }, h("span", { class: "hint" }, "Thử ví dụ:"),
+      ...["123456", "P@ssw0rd", "matkhau2026", "qwerty!@#"].map((x) => h("button", { type: "button", class: "ghost chip", onclick: () => use(x) }, x))),
+    h("div", { class: "inline" }, bloomBtn, bloomMsg),
+    h("div", { class: "inline" }, suggestBtn, printBtn),
+    suggestion),
   h("section", { class: "card", id: "out" }, result),
 );
 
-let words: string[] = [];
-loadWordlist(webEnv).then((w) => { words = w; }).catch(() => {});
 const TIPS: Record<string, string> = {
   dictionary: "Có từ hoặc mật khẩu phổ biến.", leet: "Thay a→@, o→0 hầu như không giúp ích.", keyboard: "Có dãy phím liền nhau.",
   date: "Có ngày tháng hoặc năm.", repeat: "Có đoạn lặp lại.", sequence: "Có dãy liên tiếp như 123, abc.",
@@ -45,10 +61,8 @@ function advice(score: number, leaked: boolean, vn: string[], types: string[]): 
     ...[...new Set(types)].map((t) => TIPS[t] ?? ""),
     input.value.length < 15 ? "Nên dài từ 15 ký tự trở lên." : "",
   ].filter(Boolean);
-  const out = h("code", null, "");
-  const make = h("button", { type: "button", class: "ghost", onclick: () => { if (words.length) out.textContent = generatePassphrase(words, { words: 5 }); } }, "Gợi ý cụm mật khẩu mới");
   if (!tips.length && score >= 4) return h("p", { class: "hint" }, "Chưa phát hiện điểm yếu rõ ràng. Đừng dùng lại mật khẩu này ở nơi khác.");
-  return h("div", { class: "alert" }, h("strong", null, "Cách cải thiện"), h("ul", null, ...tips.map((t) => h("li", null, t))), make, " ", out);
+  return h("div", { class: "alert" }, h("strong", null, "Cách cải thiện"), h("ul", null, ...tips.map((t) => h("li", null, t))));
 }
 
 let baseline = -1;

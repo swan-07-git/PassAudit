@@ -1,7 +1,7 @@
 import {
   h,
   mountNav
-} from "./chunk-RPQBG3XR.js";
+} from "./chunk-6IMGONZA.js";
 
 // src/pages/acceptance.ts
 mountNav("acceptance");

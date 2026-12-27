@@ -1,40 +1,41 @@
-/** Service worker: giữ từ điển, mô hình Markov và bộ lọc Bloom; trả kết quả cho popup và content script qua tin nhắn nội bộ. */
+/**
+ * Service worker: chấm mật khẩu cho popup và content script qua tin nhắn nội bộ.
+ * Chrome tắt service worker khi nhàn rỗi, nên khởi động phải nhẹ: ô-tô-mát dựng sẵn, Bloom đọc theo đoạn.
+ */
 import { AnalysisEngine, type Verdict } from "../ui/engine.js";
-import { loadAudit, loadBloom, loadMarkov, type Env } from "../ui/data.js";
+import { loadMarkov, type Env } from "../ui/data.js";
+import { decodeAuditData } from "../compiled.js";
+import { RangeBloom } from "../range_bloom.js";
 
 const env: Env = { url: (p) => chrome.runtime.getURL(`data/${p}`) };
-let ready: Promise<AnalysisEngine> | null = null;
-let full: Promise<void> | null = null;
+let ready: Promise<{ engine: AnalysisEngine; bloom: RangeBloom }> | null = null;
 
-// Hai giai đoạn: (1) đủ để chấm ngay lần gõ đầu; (2) nạp bộ lọc Bloom và dựng Aho–Corasick sau đó.
-function engine(): Promise<AnalysisEngine> {
+function load(): Promise<{ engine: AnalysisEngine; bloom: RangeBloom }> {
   ready ??= (async () => {
-    const [data, markov] = await Promise.all([loadAudit(env, true), loadMarkov(env)]);
-    return new AnalysisEngine(data, markov);
+    const [dict, markov, bloom] = await Promise.all([
+      fetch(env.url("audit_dict.bin")).then((r) => r.arrayBuffer()),
+      loadMarkov(env),
+      RangeBloom.open(env.url("bloom.bin")),
+    ]);
+    const engine = new AnalysisEngine(decodeAuditData(dict), markov);
+    engine.bloom = bloom;
+    return { engine, bloom };
   })().catch((err) => { ready = null; throw err; });
   return ready;
 }
 
-function complete(): Promise<void> {
-  full ??= (async () => {
-    const e = await engine();
-    e.bloom = await loadBloom(env);
-    e.data = await loadAudit(env);
-  })().catch((err) => { full = null; throw err; });
-  return full;
+async function analyzeMessage(password: string): Promise<Verdict> {
+  const { engine, bloom } = await load();
+  await bloom.prepare(AnalysisEngine.clip(password));
+  return engine.run(password);
 }
 
-export type Msg = { type: "analyze"; password: string; wait?: boolean };
-export type Reply = { ok: true; verdict: Verdict; pending: boolean } | { ok: false; error: string };
+export type Msg = { type: "analyze"; password: string };
+export type Reply = { ok: true; verdict: Verdict } | { ok: false; error: string };
 
 chrome.runtime.onMessage.addListener((msg: Msg, sender, sendResponse: (r: Reply) => void) => {
   if (sender.id !== chrome.runtime.id || msg?.type !== "analyze" || typeof msg.password !== "string") return false;
-  (msg.wait ? complete().then(engine) : engine())
-    .then((e) => {
-      sendResponse({ ok: true, verdict: e.run(msg.password), pending: e.bloom === null });
-      setTimeout(() => void complete(), 0);
-    })
-    .catch((err) => sendResponse({ ok: false, error: String(err) }));
+  analyzeMessage(msg.password).then((verdict) => sendResponse({ ok: true, verdict })).catch((err) => sendResponse({ ok: false, error: String(err) }));
   return true;
 });
-setTimeout(() => void complete(), 0);
+void load();

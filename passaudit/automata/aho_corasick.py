@@ -190,6 +190,10 @@ class AhoCorasick:
             v = dlink[v]
         return tuple(out)
 
+    def tables(self) -> tuple[list[dict[str, int]], list[int], list[int], list[tuple[int, ...]]]:
+        """Bảng đã dựng ``(goto, fail, dict_link, own)`` để tuần tự hoá (xem ``passaudit.audit.compiled``). Chỉ đọc."""
+        return self._goto, self._fail, self._dict_link, self._own
+
     # ------------------------------------------------------------------ chuyển trạng thái
     def step(self, state: int, ch: str) -> int:
         """δ(state, ch): trạng thái sau khi đọc thêm ký tự ``ch`` (một code point). O(1) khấu hao."""

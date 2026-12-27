@@ -2,7 +2,16 @@
 import { PATTERN_LABEL, SCORE_LABEL, WARNING_TEXT } from "../feedback.js";
 import { MAX_LEN, type Verdict } from "./engine.js";
 export { AnalysisEngine, MAX_LEN, type Verdict } from "./engine.js";
+import { crackTimeText } from "../audit.js";
 import { append, clear, fmtBits, fmtGuesses, h } from "./dom.js";
+
+// tốc độ đoán giả định (lần/giây) cho từng kịch bản
+const SCENARIOS: [string, number][] = [
+  ["Đăng nhập web có giới hạn (10 lần/giây)", 10],
+  ["Đăng nhập web không giới hạn (10⁴/giây)", 1e4],
+  ["Lộ cơ sở dữ liệu, băm chậm bcrypt/Argon2 (10⁵/giây)", 1e5],
+  ["Lộ cơ sở dữ liệu, băm nhanh MD5/SHA (10¹⁰/giây)", 1e10],
+];
 
 const TYPES = ["dictionary", "leet", "keyboard", "date", "repeat", "sequence", "bruteforce"] as const;
 
@@ -32,10 +41,11 @@ export function renderVerdict(root: HTMLElement, v: Verdict, hasPassword: boolea
     v.truncated ? h("p", { class: "hint" }, `Chỉ phân tích ${MAX_LEN} ký tự đầu.`) : null,
     h("dl", { class: "kv" },
       h("dt", null, "Số lần đoán ước lượng"), h("dd", null, `${fmtGuesses(v.finalLog10)} (${fmtBits(v.finalLog10)})`),
-      h("dt", null, "Tấn công trực tuyến (10⁴ lần/giây)"), h("dd", null, r.crackTime.online_1e4),
-      h("dt", null, "Tấn công ngoại tuyến (10¹⁰ lần/giây)"), h("dd", null, r.crackTime.offline_1e10),
       h("dt", null, "Kiểm tra rò rỉ (Bloom)"),
       h("dd", null, bloomState === "on" ? (v.leaked ? "Có trong danh sách" : "Không thấy trong 10 triệu mật khẩu") : bloomState === "loading" ? "Đang tải…" : "Chưa bật")),
+    h("h3", null, "Bị dò trong bao lâu?"),
+    h("table", { class: "tbl" }, h("tbody", null, ...SCENARIOS.map(([name, rate]) =>
+      h("tr", null, h("td", null, name), h("td", null, v.leaked ? "gần như ngay lập tức (đã lộ)" : crackTimeText(v.finalLog10, rate)))))),
     // dải mẫu
     h("h3", null, "Cấu trúc phát hiện được"),
     h("div", { class: "strip", "aria-label": "Các mẫu phát hiện trên từng ký tự" }, ...chipCells(v)),

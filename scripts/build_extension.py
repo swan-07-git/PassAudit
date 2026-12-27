@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 EXT = ROOT / "extension"
 DATA = ROOT / "passaudit" / "web" / "data"
-FILES = ["bloom.bin", "markov_model.bin", "markov_rank_table.json", "common_passwords.txt", "english_words.txt", "vi_syllables.txt"]
+FILES = ["bloom.bin", "markov_model.bin", "markov_rank_table.json", "audit_dict.bin"]
 
 
 def icon(size: int):  # chỉ cần Pillow khi phải vẽ lại biểu tượng
@@ -34,6 +34,9 @@ def icon(size: int):  # chỉ cần Pillow khi phải vẽ lại biểu tượng
 
 def main() -> None:
     (EXT / "data").mkdir(parents=True, exist_ok=True)
+    for old in (EXT / "data").iterdir():  # bỏ tệp của bản đóng gói cũ
+        if old.name not in FILES:
+            old.unlink()
     for f in FILES:
         shutil.copyfile(DATA / f, EXT / "data" / f)
     css = (ROOT / "passaudit" / "web" / "site.css").read_text(encoding="utf-8")

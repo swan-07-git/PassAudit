@@ -2,7 +2,7 @@
  * Chấm mật khẩu cục bộ (F3) — bản TypeScript, trùng từng bước với passaudit/audit/engine.py (đặc tả: docs/AUDIT_SPEC.md).
  * Mọi thao tác theo *code point* sau chuẩn hoá NFC; số đoán tính trong miền log10.
  */
-import { AhoCorasick, cpLen, foldChar, foldText } from "./aho.js";
+import { AhoCorasick, cpLen, foldChar, foldText, type Matcher } from "./aho.js";
 
 export const REF_YEAR = 2026;
 export const LMAX = 16;
@@ -127,50 +127,23 @@ export function cardinality(chars: readonly string[]): number {
 }
 
 // ---------------------------------------------------------------- dữ liệu
-/** Tra từng xâu con trong bảng băm: khởi tạo nhanh, cho cùng danh sách khớp và cùng thứ tự với Aho–Corasick.
- *  Chỉ dùng cho lần chấm đầu khi service worker vừa khởi động. */
-class SubstringScan {
-  private readonly words = new Set<string>();
-  private longest = 0;
-  constructor(patterns: Iterable<string>) {
-    for (const p of patterns) {
-      const n = cpLen(p);
-      if (n < MIN_TOKEN) continue;
-      this.words.add(p);
-      if (n > this.longest) this.longest = n;
-    }
-  }
-  findAll(text: readonly string[]): ReturnType<AhoCorasick["findAll"]> {
-    const out: ReturnType<AhoCorasick["findAll"]> = [];
-    const low = text.map((c) => foldText(c));
-    for (let end = 1; end <= text.length; end++) {
-      for (let start = Math.max(0, end - this.longest); start <= end - MIN_TOKEN; start++) {
-        const w = low.slice(start, end).join("");
-        if (this.words.has(w)) out.push({ start, endExclusive: end, pattern: w, index: 0 });
-      }
-    }
-    return out;
-  }
-}
-
 export interface Dict {
   name: string;
-  ac: Pick<AhoCorasick, "findAll">;
+  ac: Matcher;
   rank: Map<string, number>;
 }
 export interface AuditData {
   dictionaries: Dict[];
 }
 
-export function buildAuditData(passwords: string[], english: string[], vietnamese: string[], fast = false): AuditData {
-  const matcher = (keys: string[]) => (fast ? new SubstringScan(keys) : new AhoCorasick(keys.filter((w) => cpLen(w) >= MIN_TOKEN), true));
+export function buildAuditData(passwords: string[], english: string[], vietnamese: string[]): AuditData {
   const dicts: Dict[] = [];
   for (const [name, words] of [["passwords", passwords], ["english", english]] as const) {
     const rank = new Map<string, number>();
     words.forEach((w, i) => {
       if (!rank.has(w)) rank.set(w, i + 1);
     });
-    dicts.push({ name, ac: matcher([...rank.keys()]), rank });
+    dicts.push({ name, ac: new AhoCorasick([...rank.keys()].filter((w) => cpLen(w) >= MIN_TOKEN), true), rank });
   }
   const vr = new Map<string, number>();
   vietnamese.forEach((w, i) => {
@@ -180,7 +153,7 @@ export function buildAuditData(passwords: string[], english: string[], vietnames
     const s = stripMarks(w);
     if (s !== w && (!vr.has(s) || vr.get(s)! > i + 1)) vr.set(s, i + 1);
   });
-  dicts.push({ name: "vietnamese", ac: matcher([...vr.keys()]), rank: vr });
+  dicts.push({ name: "vietnamese", ac: new AhoCorasick([...vr.keys()].filter((w) => cpLen(w) >= MIN_TOKEN), true), rank: vr });
   return { dictionaries: dicts };
 }
 

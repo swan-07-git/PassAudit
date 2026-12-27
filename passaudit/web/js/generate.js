@@ -7,14 +7,14 @@ import {
   loadWordlist,
   passphraseEntropyBits,
   webEnv
-} from "./chunk-NG65URIF.js";
+} from "./chunk-WRRKBU3B.js";
 import {
   clear,
   fmtBig,
   fmtBits,
   h,
   mountNav
-} from "./chunk-RPQBG3XR.js";
+} from "./chunk-6IMGONZA.js";
 
 // src/ui/ie.ts
 function countRequired(sigma, requiredSizes, length) {

@@ -4,7 +4,7 @@ import {
   h,
   mountNav,
   svg
-} from "./chunk-RPQBG3XR.js";
+} from "./chunk-6IMGONZA.js";
 
 // src/patterns.ts
 var gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
