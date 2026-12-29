@@ -51,3 +51,5 @@ tests_dir = ["tests/"]
 also_copy = ["passaudit/", "pyproject.toml"]
 pytest_add_cli_args = ["-m", "not slow", "-p", "no:warnings", "-p", "no:cacheprovider"]
 mutate_only_covered_lines = true
+[tool.vercel]
+entrypoint = "passaudit.api.app:app"
